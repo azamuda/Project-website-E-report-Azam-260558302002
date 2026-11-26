@@ -28,6 +28,27 @@
             background: radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16) 0%, rgba(248, 250, 252, 0) 70%);
         }
 
+        .bg-dot-pattern {
+            background-image: radial-gradient(rgba(16, 185, 129, 0.14) 1.2px, transparent 1.2px);
+            background-size: 24px 24px;
+        }
+
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .animate-float-slow {
+            animation: float-slow 4s ease-in-out infinite;
+        }
+
+        @keyframes float-reverse {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(7px); }
+        }
+        .animate-float-reverse {
+            animation: float-reverse 4.5s ease-in-out infinite;
+        }
+
         .glass-card {
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(14px);
@@ -360,29 +381,150 @@
     <main class="flex-grow" :class="isLoggedIn && (role === 'admin' || role === 'warga') && currentPage !== 'landing' ? 'ml-20 lg:ml-72' : ''">
 
         <!-- PAGE 1: LANDING PAGE -->
-        <section x-show="currentPage === 'landing'" class="hero-glow py-16 md:py-24">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <section x-show="currentPage === 'landing'" class="relative overflow-hidden py-12 sm:py-16 lg:py-20">
+            <!-- Background Enhancements: Ambient Glow & Subtle Dot Pattern -->
+            <div class="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-[900px] h-[480px] bg-gradient-to-b from-emerald-100/40 via-teal-50/30 to-transparent blur-3xl -z-10 rounded-full"></div>
+            <div class="pointer-events-none absolute top-1/4 -left-32 w-80 h-80 bg-emerald-200/25 blur-3xl -z-10 rounded-full"></div>
+            <div class="pointer-events-none absolute top-1/3 -right-32 w-80 h-80 bg-teal-200/25 blur-3xl -z-10 rounded-full"></div>
+            <div class="pointer-events-none absolute inset-0 bg-dot-pattern opacity-40 -z-10"></div>
 
-                <span class="inline-flex items-center px-4 py-2 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-800 mb-6 border border-emerald-200/80 shadow-sm animate-pulse-ring">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5 mr-2 text-emerald-600"></i> Platform Resmi Penanganan Pengaduan Terpadu 24/7
-                </span>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- HERO SECTION: 2-COLUMN SPLIT LAYOUT -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                    
+                    <!-- LEFT COLUMN: Rata Kiri / Left-Aligned Content -->
+                    <div class="lg:col-span-7 text-left">
+                        <div class="inline-flex items-center px-4 py-2 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-800 mb-6 border border-emerald-200/80 shadow-sm animate-pulse-ring">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 mr-2 text-emerald-600"></i> Platform Resmi Penanganan Pengaduan Terpadu 24/7
+                        </div>
 
-                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black text-slate-900 tracking-tight max-w-5xl mx-auto leading-[1.15] sm:leading-[1.1]">
-                    Lapor Kendala Lingkungan <br class="hidden sm:block"> Lebih Transparan & <span class="bg-clip-text text-transparent bg-gradient-to-r from-emerald-700 via-emerald-500 to-teal-600">Cepat Ditangani</span>
-                </h1>
+                        <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-black text-slate-900 tracking-tight leading-[1.15] sm:leading-[1.12]">
+                            Lapor Kendala <span class="relative inline-block text-emerald-600">Lingkungan</span><br class="hidden sm:inline">
+                            Lebih Transparan &amp; <span class="bg-clip-text text-transparent bg-gradient-to-r from-emerald-700 via-emerald-500 to-teal-600">Cepat Ditangani</span>
+                        </h1>
 
-                <p class="mt-6 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal">
-                    Sistem informasi pengaduan masyarakat berbasis digital. Pantau progres tindak lanjut petugas lapangan secara langsung dengan transparansi penuh.
-                </p>
+                        <p class="mt-6 text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed font-normal">
+                            Sistem informasi pengaduan masyarakat berbasis digital. Pantau progres tindak lanjut petugas lapangan secara langsung dengan transparansi penuh.
+                        </p>
 
-                <div class="mt-9 flex flex-col sm:flex-row justify-center gap-4 max-w-md mx-auto">
-                    <button @click="isLoggedIn ? currentPage = 'warga-buat' : currentPage = 'register'" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-8 py-4 rounded-2xl font-black text-sm shadow-xl shadow-emerald-600/25 hover:shadow-2xl hover:scale-[1.02] transition duration-200 flex items-center justify-center space-x-2">
-                        <span>Buat Pengaduan Sekarang</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
-                    </button>
-                    <button @click="isLoggedIn ? currentPage = 'warga-dashboard' : currentPage = 'login'" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 px-8 py-4 rounded-2xl font-bold text-sm shadow-sm hover:shadow-md hover:border-slate-300 transition duration-200">
-                        Lihat Laporan Warga
-                    </button>
+                        <!-- CTA BUTTONS -->
+                        <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                            <button @click="isLoggedIn ? currentPage = 'warga-buat' : currentPage = 'register'" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-7 py-4 rounded-2xl font-black text-sm shadow-xl shadow-emerald-600/25 hover:shadow-2xl hover:scale-[1.02] transition duration-200 flex items-center justify-center space-x-2">
+                                <span>Buat Pengaduan Sekarang</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                            </button>
+                            <button @click="isLoggedIn ? currentPage = 'warga-dashboard' : currentPage = 'login'" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 px-7 py-4 rounded-2xl font-bold text-sm shadow-sm hover:shadow-md hover:border-slate-300 transition duration-200 flex items-center justify-center space-x-2">
+                                <i data-lucide="layout-dashboard" class="w-4 h-4 text-emerald-600"></i>
+                                <span>Lihat Laporan Warga</span>
+                            </button>
+                        </div>
+
+                        <!-- 3 MICRO-STATS TRUST INDICATORS -->
+                        <div class="mt-10 pt-7 border-t border-slate-200/70 grid grid-cols-3 gap-3 sm:gap-6 max-w-lg">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100 shadow-sm">
+                                    <i data-lucide="clock" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-none">24/7</p>
+                                    <p class="text-[11px] font-semibold text-slate-500 mt-1">Layanan Aktif</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100 shadow-sm">
+                                    <i data-lucide="circle-check-big" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-none">1.500+</p>
+                                    <p class="text-[11px] font-semibold text-slate-500 mt-1">Aduan Tuntas</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100 shadow-sm">
+                                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-none">100%</p>
+                                    <p class="text-[11px] font-semibold text-slate-500 mt-1">Transparan</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: Visual & Interaktif (Modern Illustration + Floating Glassmorphism Cards) -->
+                    <div class="lg:col-span-5 relative mt-6 lg:mt-0">
+                        <div class="relative mx-auto w-full max-w-lg lg:max-w-none">
+                            
+                            <!-- Ambient glowing halo behind image -->
+                            <div class="absolute -inset-4 rounded-[40px] bg-gradient-to-tr from-emerald-400/20 via-teal-300/15 to-emerald-200/30 blur-2xl -z-10"></div>
+                            
+                            <!-- Main Hero Visual Card -->
+                            <div class="relative overflow-hidden rounded-[32px] border border-white/80 bg-white/70 p-2.5 shadow-[0_20px_50px_rgba(16,185,129,0.14)] backdrop-blur-md">
+                                <div class="overflow-hidden rounded-[24px] bg-gradient-to-br from-emerald-50 via-slate-50 to-teal-50 aspect-[4/3] sm:aspect-[16/12]">
+                                    <img src="/images/hero-illustration.jpg" 
+                                         alt="Pelayanan Pengaduan Lingkungan E-Report" 
+                                         class="h-full w-full object-cover object-center transition duration-700 hover:scale-105"
+                                         onerror="this.src='assets/hero-illustration.jpg'">
+                                </div>
+                            </div>
+
+                            <!-- Floating UI Card 1: ✅ Laporan Selesai Ditangani -->
+                            <div class="absolute -top-6 -left-3 sm:-left-6 z-20 backdrop-blur-md bg-white/95 border border-emerald-100/90 shadow-[0_12px_32px_rgba(16,185,129,0.16)] rounded-2xl p-3.5 flex items-center gap-3 animate-float-slow max-w-[280px]">
+                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25">
+                                    <i data-lucide="circle-check-big" class="h-5 w-5"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                        <p class="text-[10px] font-black uppercase tracking-wider text-emerald-700">Selesai Ditangani</p>
+                                    </div>
+                                    <p class="truncate text-xs font-bold text-slate-800 mt-0.5">Lampu Jalan Mati</p>
+                                    <p class="text-[10px] text-slate-400 font-medium">12 mnt lalu • RT 03/RW 04</p>
+                                </div>
+                            </div>
+
+                            <!-- Floating UI Card 2: 📍 Pelacakan Langsung Petugas Lapangan + Progress Bar -->
+                            <div class="absolute -bottom-7 -right-3 sm:-right-6 z-20 backdrop-blur-md bg-white/95 border border-emerald-100/90 shadow-[0_16px_36px_rgba(16,185,129,0.16)] rounded-2xl p-4 animate-float-reverse w-[265px]">
+                                <div class="flex items-center justify-between mb-2.5">
+                                    <div class="flex items-center gap-2">
+                                        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700 border border-teal-100">
+                                            <i data-lucide="map-pin" class="h-4 w-4"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-[11px] font-black text-slate-900 leading-tight">Pelacakan Langsung</p>
+                                            <p class="text-[9px] text-emerald-600 font-bold flex items-center gap-1 mt-0.5">
+                                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                                                Petugas Lapangan
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] font-black font-mono text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-100">85%</span>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <div class="flex justify-between text-[10px] text-slate-500 font-medium">
+                                        <span class="truncate pr-2">Perbaikan Saluran Air</span>
+                                        <span class="text-emerald-700 font-bold shrink-0">Proses</span>
+                                    </div>
+                                    <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                                        <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-1000" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Floating UI Card 3: ⚡ Respon Cepat Badge -->
+                            <div class="absolute top-1/2 -left-6 -translate-y-1/2 z-20 hidden md:flex backdrop-blur-md bg-white/95 border border-emerald-100/90 shadow-lg shadow-emerald-950/5 rounded-2xl px-3.5 py-2.5 items-center gap-2.5">
+                                <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                                    <i data-lucide="zap" class="h-4 w-4"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-black text-slate-900 leading-none">Respon Cepat</p>
+                                    <p class="text-[9px] text-slate-400 font-medium mt-0.5">&lt; 15 mnt diverifikasi</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
                 </div>
 
                 <!-- Interactive Stats Bar (Modul 8 - Public Analytics) -->
