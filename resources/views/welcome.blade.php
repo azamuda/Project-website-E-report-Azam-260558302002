@@ -3,144 +3,130 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#059669">
     <title>E-Report - Sistem Layanan Pengaduan Warga Modern</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f8fafc;
-        }
-        [x-cloak] { display: none !important; }
-
-        .glass-header {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-        }
-
-        .hero-glow {
-            background: radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16) 0%, rgba(248, 250, 252, 0) 70%);
-        }
-
-        .bg-dot-pattern {
-            background-image: radial-gradient(rgba(16, 185, 129, 0.14) 1.2px, transparent 1.2px);
-            background-size: 24px 24px;
-        }
-
-        @keyframes float-slow {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-7px); }
-        }
-        .animate-float-slow {
-            animation: float-slow 4s ease-in-out infinite;
-        }
-
-        @keyframes float-reverse {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(7px); }
-        }
-        .animate-float-reverse {
-            animation: float-reverse 4.5s ease-in-out infinite;
-        }
-
-        .glass-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(226, 232, 240, 0.9);
-        }
-
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-
-        @keyframes pulse-ring {
-            0% { transform: scale(0.95); opacity: 0.8; }
-            50% { transform: scale(1.05); opacity: 0.4; }
-            100% { transform: scale(0.95); opacity: 0.8; }
-        }
-        .animate-pulse-ring {
-            animation: pulse-ring 3s infinite ease-in-out;
-        }
-        .form-label {
-            display: block;
-            margin-bottom: 0.375rem;
-            color: #334155;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-        .form-input {
-            width: 100%;
-            border: 1px solid #cbd5e1;
-            border-radius: 0.75rem;
-            padding: 0.75rem 1rem;
-            font-size: 0.75rem;
-            font-weight: 500;
-            outline: none;
-            transition: all 0.2s ease;
-        }
-        .form-input:focus {
-            border-color: #10b981;
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
-        }
-        @media print {
-            header, footer, .toast, body > div.fixed { display: none !important; }
-            section[x-show]:not([x-show*="detail-pengaduan"]) { display: none !important; }
-            section[x-show*="detail-pengaduan"] {
-                display: block !important;
-                max-width: none !important;
-                padding: 0 !important;
-            }
-            section[x-show*="detail-pengaduan"] button,
-            section[x-show*="detail-pengaduan"] form { display: none !important; }
-        }
-    </style>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#f0fdf4',
-                            100: '#dcfce7',
-                            200: '#bbf7d0',
-                            300: '#86efac',
-                            400: '#4ade80',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                            800: '#065f46',
-                            900: '#064e3b',
-                            950: '#022c22',
-                        },
-                        forest: {
-                            700: '#164232',
-                            750: '#12392b',
-                            800: '#0f2f23',
-                            850: '#0d281e',
-                            900: '#0b2118',
-                            950: '#071711',
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @else
+        <!-- Tailwind CSS CDN Fallback -->
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            brand: {
+                                50: '#f0fdf4',
+                                100: '#dcfce7',
+                                200: '#bbf7d0',
+                                300: '#86efac',
+                                400: '#4ade80',
+                                500: '#10b981',
+                                600: '#059669',
+                                700: '#047857',
+                                800: '#065f46',
+                                900: '#064e3b',
+                                950: '#022c22',
+                            },
+                            forest: {
+                                700: '#164232',
+                                750: '#12392b',
+                                800: '#0f2f23',
+                                850: '#0d281e',
+                                900: '#0b2118',
+                                950: '#071711',
+                            }
                         }
                     }
                 }
             }
-        }
-    </script>
+        </script>
+        <style>
+            body {
+                font-family: 'Plus Jakarta Sans', sans-serif;
+                background-color: #f8fafc;
+            }
+            [x-cloak] { display: none !important; }
+            .glass-header {
+                background: rgba(255, 255, 255, 0.88);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+            }
+            .hero-glow {
+                background: radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16) 0%, rgba(248, 250, 252, 0) 70%);
+            }
+            .bg-dot-pattern {
+                background-image: radial-gradient(rgba(16, 185, 129, 0.14) 1.2px, transparent 1.2px);
+                background-size: 24px 24px;
+            }
+            @keyframes float-slow {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-7px); }
+            }
+            .animate-float-slow { animation: float-slow 4s ease-in-out infinite; }
+            @keyframes float-reverse {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(7px); }
+            }
+            .animate-float-reverse { animation: float-reverse 4.5s ease-in-out infinite; }
+            .glass-card {
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(14px);
+                border: 1px solid rgba(226, 232, 240, 0.9);
+            }
+            .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+            .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+            .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+            @keyframes pulse-ring {
+                0% { transform: scale(0.95); opacity: 0.8; }
+                50% { transform: scale(1.05); opacity: 0.4; }
+                100% { transform: scale(0.95); opacity: 0.8; }
+            }
+            .animate-pulse-ring { animation: pulse-ring 3s infinite ease-in-out; }
+            .form-label {
+                display: block;
+                margin-bottom: 0.375rem;
+                color: #334155;
+                font-size: 0.75rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+            }
+            .form-input {
+                width: 100%;
+                border: 1px solid #cbd5e1;
+                border-radius: 0.75rem;
+                padding: 0.75rem 1rem;
+                font-size: 0.75rem;
+                font-weight: 500;
+                outline: none;
+                transition: all 0.2s ease;
+            }
+            .form-input:focus {
+                border-color: #10b981;
+                box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+            }
+            @media print {
+                header, footer, .toast, body > div.fixed { display: none !important; }
+                section[x-show]:not([x-show*="detail-pengaduan"]) { display: none !important; }
+                section[x-show*="detail-pengaduan"] {
+                    display: block !important;
+                    max-width: none !important;
+                    padding: 0 !important;
+                }
+                section[x-show*="detail-pengaduan"] button,
+                section[x-show*="detail-pengaduan"] form { display: none !important; }
+            }
+        </style>
+    @endif
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col relative selection:bg-brand-500 selection:text-white" x-data="reportApp()">
 
@@ -162,11 +148,11 @@
     </div>
 
     <!-- TOP NAVIGATION BAR -->
-    <header x-show="!(isLoggedIn && (role === 'admin' || role === 'warga')) || currentPage === 'landing'" class="glass-header border-b border-slate-200/80 sticky top-0 z-40 transition-all">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+    <header x-cloak x-show="!(isLoggedIn && (role === 'admin' || role === 'warga')) || currentPage === 'landing'" class="glass-header border-b border-slate-200/80 sticky top-0 z-40 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
 
             <!-- Logo & Brand Name -->
-            <div class="flex items-center space-x-3 cursor-pointer group" @click="currentPage = 'landing'">
+            <div class="flex items-center space-x-3 cursor-pointer group shrink-0" @click="currentPage = 'landing'">
                 <div class="relative">
                     <div class="absolute -inset-1 bg-gradient-to-r from-emerald-600 to-teal-400 rounded-2xl blur opacity-30 group-hover:opacity-75 transition duration-300"></div>
                     <div class="relative bg-gradient-to-tr from-emerald-700 via-emerald-600 to-teal-500 text-white p-3 rounded-2xl shadow-lg shadow-emerald-700/20 group-hover:scale-105 transition-transform">
@@ -177,20 +163,26 @@
                     <div class="flex items-center space-x-2">
                         <span class="text-xl font-black tracking-tight text-slate-900">E-REPORT</span>
                     </div>
-                    <span class="block text-[10px] font-bold text-slate-400 tracking-wider uppercase">Layanan Pengaduan & Aspirasi Publik</span>
+                    <span class="hidden sm:block text-[10px] font-bold text-slate-400 tracking-wider uppercase">Layanan Pengaduan &amp; Aspirasi Publik</span>
                 </div>
             </div>
 
-            <!-- Role Switcher & Navigation Links -->
-            <div class="flex items-center space-x-3 sm:space-x-5">
+            <!-- Landing Page Section Links -->
+            <nav x-show="currentPage === 'landing'" class="hidden md:flex items-center space-x-6 text-xs font-bold text-slate-600" aria-label="Navigasi landing page">
+                <a href="#statistik" class="hover:text-emerald-700 transition">Statistik</a>
+                <a href="#alur-kerja" class="hover:text-emerald-700 transition">Cara Kerja</a>
+            </nav>
 
-                <!-- Role Switcher Badge (Simulator Feature - Modul 1 & 10) -->
-                <div class="hidden lg:flex items-center bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/80 shadow-inner">
+            <!-- Role Switcher & Navigation Links -->
+            <div class="flex items-center space-x-2 sm:space-x-4">
+
+                <!-- Role Switcher Badge (Simulator Feature) -->
+                <div class="hidden xl:flex items-center bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/80 shadow-inner">
                     <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest px-2">Modul Akses:</span>
-                    <button @click="setRole('warga')" :class="role === 'warga' ? 'bg-white shadow-md text-emerald-800 font-extrabold' : 'text-slate-500 hover:text-slate-800 font-medium'" class="px-3 py-1.5 rounded-xl text-xs transition duration-200">
+                    <button @click="setRole('warga')" :class="isLoggedIn && role === 'warga' ? 'bg-white shadow-md text-emerald-800 font-extrabold' : 'text-slate-500 hover:text-slate-800 font-medium'" class="px-3 py-1.5 rounded-xl text-xs transition duration-200">
                         <i data-lucide="users" class="w-3.5 h-3.5 inline mr-1"></i> Warga
                     </button>
-                    <button @click="setRole('admin')" :class="role === 'admin' ? 'bg-[#0b2118] shadow-md text-emerald-300 font-extrabold' : 'text-slate-500 hover:text-slate-800 font-medium'" class="px-3 py-1.5 rounded-xl text-xs transition duration-200">
+                    <button @click="setRole('admin')" :class="isLoggedIn && role === 'admin' ? 'bg-[#0b2118] shadow-md text-emerald-300 font-extrabold' : 'text-slate-500 hover:text-slate-800 font-medium'" class="px-3 py-1.5 rounded-xl text-xs transition duration-200">
                         <i data-lucide="shield-alert" class="w-3.5 h-3.5 inline mr-1"></i> Petugas / Admin
                     </button>
                 </div>
@@ -206,7 +198,7 @@
                         </button>
 
                         <template x-if="role === 'warga'">
-                            <button @click="currentPage = 'warga-buat'" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold flex items-center space-x-1.5 shadow-md shadow-emerald-600/20 hover:shadow-emerald-600/30 transition">
+                            <button @click="openNewReportForm()" class="hidden sm:flex bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold items-center space-x-1.5 shadow-md shadow-emerald-600/20 hover:shadow-emerald-600/30 transition">
                                 <i data-lucide="plus-circle" class="w-4 h-4"></i>
                                 <span>Buat Pengaduan</span>
                             </button>
@@ -217,10 +209,10 @@
                         <!-- User Profile Info Button -->
                         <button @click="navigateToProfile()" class="flex items-center space-x-2 p-1.5 rounded-xl hover:bg-slate-100 transition">
                             <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-700 to-[#0b2118] text-white flex items-center justify-center font-bold text-xs shadow-sm">
-                                <span x-text="currentUser.initial"></span>
+                                <span x-text="role === 'admin' ? 'AD' : currentUser.initial"></span>
                             </div>
                             <div class="text-left hidden md:block">
-                                <span class="block text-xs font-bold text-slate-800" x-text="currentUser.nama"></span>
+                                <span class="block text-xs font-bold text-slate-800" x-text="role === 'admin' ? 'Administrator' : currentUser.nama"></span>
                                 <span class="block text-[10px] text-slate-400 capitalize" x-text="role"></span>
                             </div>
                         </button>
@@ -232,21 +224,47 @@
                 </template>
 
                 <template x-if="!isLoggedIn">
-                    <div class="flex items-center space-x-2">
+                    <div class="hidden sm:flex items-center space-x-2">
                         <button @click="currentPage = 'login'" class="px-4 py-2.5 text-xs font-bold text-slate-700 hover:text-emerald-700 rounded-xl transition">Masuk</button>
                         <button @click="currentPage = 'register'" class="bg-[#0b2118] hover:bg-[#133527] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition">Daftar Akun</button>
                     </div>
                 </template>
+
+                <!-- Mobile Menu Toggle -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition" aria-label="Menu navigasi">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
             </div>
+        </div>
+
+        <!-- Mobile Dropdown Drawer -->
+        <div x-cloak x-show="mobileMenuOpen" @click.outside="mobileMenuOpen = false" class="md:hidden border-t border-slate-200/80 bg-white px-4 py-4 space-y-3 shadow-xl">
+            <div x-show="currentPage === 'landing'" class="flex gap-2 pb-2 border-b border-slate-100">
+                <a href="#statistik" @click="mobileMenuOpen = false" class="flex-1 text-center py-2 rounded-xl bg-slate-50 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Statistik</a>
+                <a href="#alur-kerja" @click="mobileMenuOpen = false" class="flex-1 text-center py-2 rounded-xl bg-slate-50 text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">Cara Kerja</a>
+            </div>
+            <div class="space-y-1.5">
+                <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">Simulasi Modul Akses</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button @click="setRole('warga'); mobileMenuOpen = false" class="py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50">Mode Warga</button>
+                    <button @click="setRole('admin'); mobileMenuOpen = false" class="py-2.5 px-3 rounded-xl bg-[#0b2118] text-xs font-bold text-emerald-300 hover:bg-[#153a2c]">Mode Admin</button>
+                </div>
+            </div>
+            <template x-if="!isLoggedIn">
+                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                    <button @click="currentPage = 'login'; mobileMenuOpen = false" class="py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">Masuk</button>
+                    <button @click="currentPage = 'register'; mobileMenuOpen = false" class="py-2.5 rounded-xl bg-emerald-600 text-xs font-bold text-white">Daftar Akun</button>
+                </div>
+            </template>
         </div>
     </header>
 
     <!-- PERMANENT ADMIN SIDEBAR -->
-    <aside x-show="isLoggedIn && role === 'admin' && currentPage !== 'landing'"
+    <aside x-cloak x-show="isLoggedIn && role === 'admin' && currentPage !== 'landing'"
            class="fixed inset-y-0 left-0 z-40 flex w-20 flex-col border-r border-[#153427] bg-[#0b2118] shadow-2xl shadow-emerald-950/40 lg:w-72">
-        <div class="flex h-24 items-center justify-center border-b border-white/5 lg:px-7 lg:justify-start">
+        <div @click="currentPage = 'landing'" class="flex h-24 items-center justify-center border-b border-white/5 lg:px-7 lg:justify-start cursor-pointer group" title="Ke Beranda Publik">
             <div class="flex items-center gap-3">
-                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-900/40">
+                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-900/40 transition group-hover:scale-105">
                     <i data-lucide="shield-check" class="h-5 w-5"></i>
                 </div>
                 <div class="hidden lg:block">
@@ -286,9 +304,15 @@
                     <span class="hidden lg:inline">Data Petugas</span>
                 </button>
                 <button @click="navigateToProfile()"
-                        class="flex w-full items-center justify-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-medium text-slate-300 transition-all duration-200 hover:bg-white/5 hover:text-white lg:justify-start" title="Pengaturan">
+                        :class="currentPage === 'admin-profil' ? 'bg-[#163a2c] text-emerald-300 border border-emerald-500/20 shadow-md shadow-emerald-950/20 font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white font-medium'"
+                        class="flex w-full items-center justify-center gap-3 rounded-2xl px-3.5 py-3 text-sm transition-all duration-200 lg:justify-start" title="Pengaturan">
                     <i data-lucide="settings" class="h-5 w-5 shrink-0"></i>
                     <span class="hidden lg:inline">Pengaturan</span>
+                </button>
+                <button @click="currentPage = 'landing'"
+                        class="flex w-full items-center justify-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-medium text-slate-300 transition-all duration-200 hover:bg-white/5 hover:text-white lg:justify-start" title="Beranda Publik">
+                    <i data-lucide="home" class="h-5 w-5 shrink-0"></i>
+                    <span class="hidden lg:inline">Beranda Publik</span>
                 </button>
             </div>
         </nav>
@@ -312,11 +336,11 @@
     </aside>
 
     <!-- PERMANENT RESIDENT SIDEBAR -->
-    <aside x-show="isLoggedIn && role === 'warga' && currentPage !== 'landing'"
+    <aside x-cloak x-show="isLoggedIn && role === 'warga' && currentPage !== 'landing'"
            class="fixed inset-y-0 left-0 z-40 flex w-20 flex-col border-r border-[#153427] bg-[#0b2118] shadow-2xl shadow-emerald-950/40 lg:w-72">
-        <div class="flex h-24 items-center justify-center border-b border-white/5 lg:px-7 lg:justify-start">
+        <div @click="currentPage = 'landing'" class="flex h-24 items-center justify-center border-b border-white/5 lg:px-7 lg:justify-start cursor-pointer group" title="Ke Beranda Publik">
             <div class="flex items-center gap-3">
-                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-900/40">
+                <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-900/40 transition group-hover:scale-105">
                     <i data-lucide="shield-check" class="h-5 w-5"></i>
                 </div>
                 <div class="hidden lg:block">
@@ -342,7 +366,7 @@
                         class="flex w-full items-center justify-center gap-3 rounded-2xl px-3.5 py-3 text-sm transition-all duration-200 lg:justify-start" title="Dashboard Warga">
                     <i data-lucide="layout-dashboard" class="h-5 w-5 shrink-0"></i><span class="hidden lg:inline">Dashboard Warga</span>
                 </button>
-                <button @click="currentPage = 'warga-buat'"
+                <button @click="openNewReportForm()"
                         :class="currentPage === 'warga-buat' ? 'bg-[#163a2c] text-emerald-300 border border-emerald-500/20 shadow-md shadow-emerald-950/20 font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white font-medium'"
                         class="flex w-full items-center justify-center gap-3 rounded-2xl px-3.5 py-3 text-sm transition-all duration-200 lg:justify-start" title="Buat Pengaduan Baru">
                     <i data-lucide="circle-plus" class="h-5 w-5 shrink-0"></i><span class="hidden lg:inline">Buat Pengaduan Baru</span>
@@ -356,9 +380,13 @@
                     <i data-lucide="circle-help" class="h-5 w-5 shrink-0"></i><span class="hidden lg:inline">Bantuan</span>
                 </button>
                 <button @click="navigateToProfile()"
-                        :class="currentPage === 'profil' ? 'bg-[#163a2c] text-emerald-300' : 'text-slate-300 hover:bg-white/5 hover:text-white font-medium'"
+                        :class="currentPage === 'warga-profil' ? 'bg-[#163a2c] text-emerald-300 border border-emerald-500/20 shadow-md shadow-emerald-950/20 font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white font-medium'"
                         class="flex w-full items-center justify-center gap-3 rounded-2xl px-3.5 py-3 text-sm transition-all duration-200 lg:justify-start" title="Pengaturan Profil">
                     <i data-lucide="settings" class="h-5 w-5 shrink-0"></i><span class="hidden lg:inline">Pengaturan Profil</span>
+                </button>
+                <button @click="currentPage = 'landing'"
+                        class="flex w-full items-center justify-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-medium text-slate-300 transition-all duration-200 hover:bg-white/5 hover:text-white lg:justify-start" title="Beranda Publik">
+                    <i data-lucide="home" class="h-5 w-5 shrink-0"></i><span class="hidden lg:inline">Beranda Publik</span>
                 </button>
             </div>
         </nav>
@@ -381,7 +409,7 @@
     <main class="flex-grow" :class="isLoggedIn && (role === 'admin' || role === 'warga') && currentPage !== 'landing' ? 'ml-20 lg:ml-72' : ''">
 
         <!-- PAGE 1: LANDING PAGE -->
-        <section x-show="currentPage === 'landing'" class="relative overflow-hidden py-12 sm:py-16 lg:py-20">
+        <section x-cloak x-show="currentPage === 'landing'" class="relative overflow-hidden py-12 sm:py-16 lg:py-20">
             <!-- Background Enhancements: Ambient Glow & Subtle Dot Pattern -->
             <div class="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-[900px] h-[480px] bg-gradient-to-b from-emerald-100/40 via-teal-50/30 to-transparent blur-3xl -z-10 rounded-full"></div>
             <div class="pointer-events-none absolute top-1/4 -left-32 w-80 h-80 bg-emerald-200/25 blur-3xl -z-10 rounded-full"></div>
@@ -399,7 +427,7 @@
                         </div>
 
                         <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-black text-slate-900 tracking-tight leading-[1.15] sm:leading-[1.12]">
-                            Lapor Kendala <span class="relative inline-block text-emerald-600">Lingkungan</span><br class="hidden sm:inline">
+                            Lapor Kendala <span class="relative inline-block text-emerald-600">Lingkungan<svg class="absolute -bottom-1.5 left-0 w-full h-3 text-emerald-400/70" viewBox="0 0 200 12" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9C55 2 145 2 198 9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span><br class="hidden sm:inline">
                             Lebih Transparan &amp; <span class="bg-clip-text text-transparent bg-gradient-to-r from-emerald-700 via-emerald-500 to-teal-600">Cepat Ditangani</span>
                         </h1>
 
@@ -409,11 +437,11 @@
 
                         <!-- CTA BUTTONS -->
                         <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-                            <button @click="isLoggedIn ? currentPage = 'warga-buat' : currentPage = 'register'" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-7 py-4 rounded-2xl font-black text-sm shadow-xl shadow-emerald-600/25 hover:shadow-2xl hover:scale-[1.02] transition duration-200 flex items-center justify-center space-x-2">
+                            <button @click="isLoggedIn ? openNewReportForm() : currentPage = 'register'" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-7 py-4 rounded-2xl font-black text-sm shadow-xl shadow-emerald-600/25 hover:shadow-2xl hover:scale-[1.02] transition duration-200 flex items-center justify-center space-x-2">
                                 <span>Buat Pengaduan Sekarang</span>
                                 <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
                             </button>
-                            <button @click="isLoggedIn ? currentPage = 'warga-dashboard' : currentPage = 'login'" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 px-7 py-4 rounded-2xl font-bold text-sm shadow-sm hover:shadow-md hover:border-slate-300 transition duration-200 flex items-center justify-center space-x-2">
+                            <button @click="isLoggedIn ? (currentPage = role === 'admin' ? 'admin-dashboard' : 'warga-dashboard') : currentPage = 'login'" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 px-7 py-4 rounded-2xl font-bold text-sm shadow-sm hover:shadow-md hover:border-slate-300 transition duration-200 flex items-center justify-center space-x-2">
                                 <i data-lucide="layout-dashboard" class="w-4 h-4 text-emerald-600"></i>
                                 <span>Lihat Laporan Warga</span>
                             </button>
@@ -421,27 +449,27 @@
 
                         <!-- 3 MICRO-STATS TRUST INDICATORS -->
                         <div class="mt-10 pt-7 border-t border-slate-200/70 grid grid-cols-3 gap-3 sm:gap-6 max-w-lg">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100 shadow-sm">
-                                    <i data-lucide="clock" class="w-5 h-5"></i>
+                            <div class="flex items-center gap-2.5 sm:gap-3">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100 shadow-sm">
+                                    <i data-lucide="clock" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                                 </div>
                                 <div>
                                     <p class="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-none">24/7</p>
                                     <p class="text-[11px] font-semibold text-slate-500 mt-1">Layanan Aktif</p>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100 shadow-sm">
-                                    <i data-lucide="circle-check-big" class="w-5 h-5"></i>
+                            <div class="flex items-center gap-2.5 sm:gap-3">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100 shadow-sm">
+                                    <i data-lucide="circle-check-big" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                                 </div>
                                 <div>
                                     <p class="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-none">1.500+</p>
-                                    <p class="text-[11px] font-semibold text-slate-500 mt-1">Aduan Tuntas</p>
+                                    <p class="text-[11px] font-semibold text-slate-500 mt-1">Aduan Terselesaikan</p>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100 shadow-sm">
-                                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            <div class="flex items-center gap-2.5 sm:gap-3">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100 shadow-sm">
+                                    <i data-lucide="shield-check" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                                 </div>
                                 <div>
                                     <p class="text-sm sm:text-base font-black text-slate-900 tracking-tight leading-none">100%</p>
@@ -452,7 +480,7 @@
                     </div>
 
                     <!-- RIGHT COLUMN: Visual & Interaktif (Modern Illustration + Floating Glassmorphism Cards) -->
-                    <div class="lg:col-span-5 relative mt-6 lg:mt-0">
+                    <div class="lg:col-span-5 relative mt-4 lg:mt-0 py-6 sm:py-8">
                         <div class="relative mx-auto w-full max-w-lg lg:max-w-none">
                             
                             <!-- Ambient glowing halo behind image -->
@@ -468,10 +496,10 @@
                                 </div>
                             </div>
 
-                            <!-- Floating UI Card 1: ✅ Laporan Selesai Ditangani -->
-                            <div class="absolute -top-6 -left-3 sm:-left-6 z-20 backdrop-blur-md bg-white/95 border border-emerald-100/90 shadow-[0_12px_32px_rgba(16,185,129,0.16)] rounded-2xl p-3.5 flex items-center gap-3 animate-float-slow max-w-[280px]">
-                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25">
-                                    <i data-lucide="circle-check-big" class="h-5 w-5"></i>
+                            <!-- Floating UI Card 1: Laporan Selesai Ditangani -->
+                            <div class="absolute -top-5 left-2 sm:-left-6 z-20 backdrop-blur-md bg-white/95 border border-emerald-100/90 shadow-[0_12px_32px_rgba(16,185,129,0.16)] rounded-2xl p-3 sm:p-3.5 flex items-center gap-3 animate-float-slow max-w-[245px] sm:max-w-[280px]">
+                                <div class="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25">
+                                    <i data-lucide="circle-check-big" class="h-4 w-4 sm:h-5 sm:w-5"></i>
                                 </div>
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5">
@@ -483,8 +511,8 @@
                                 </div>
                             </div>
 
-                            <!-- Floating UI Card 2: 📍 Pelacakan Langsung Petugas Lapangan + Progress Bar -->
-                            <div class="absolute -bottom-7 -right-3 sm:-right-6 z-20 backdrop-blur-md bg-white/95 border border-emerald-100/90 shadow-[0_16px_36px_rgba(16,185,129,0.16)] rounded-2xl p-4 animate-float-reverse w-[265px]">
+                            <!-- Floating UI Card 2: Pelacakan Langsung Petugas Lapangan + Progress Bar -->
+                            <div class="absolute -bottom-6 right-2 sm:-right-6 z-20 backdrop-blur-md bg-white/95 border border-emerald-100/90 shadow-[0_16px_36px_rgba(16,185,129,0.16)] rounded-2xl p-3.5 sm:p-4 animate-float-reverse w-[240px] sm:w-[265px]">
                                 <div class="flex items-center justify-between mb-2.5">
                                     <div class="flex items-center gap-2">
                                         <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700 border border-teal-100">
@@ -511,7 +539,7 @@
                                 </div>
                             </div>
 
-                            <!-- Floating UI Card 3: ⚡ Respon Cepat Badge -->
+                            <!-- Floating UI Card 3: Respon Cepat Badge -->
                             <div class="absolute top-1/2 -left-6 -translate-y-1/2 z-20 hidden md:flex backdrop-blur-md bg-white/95 border border-emerald-100/90 shadow-lg shadow-emerald-950/5 rounded-2xl px-3.5 py-2.5 items-center gap-2.5">
                                 <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
                                     <i data-lucide="zap" class="h-4 w-4"></i>
@@ -527,8 +555,8 @@
 
                 </div>
 
-                <!-- Interactive Stats Bar (Modul 8 - Public Analytics) -->
-                <div class="grid grid-cols-2 md:grid-cols-5 gap-4 sm:gap-6 mt-16 max-w-6xl mx-auto">
+                <!-- Interactive Stats Bar (Public Analytics) -->
+                <div id="statistik" class="grid grid-cols-2 md:grid-cols-5 gap-4 sm:gap-6 mt-16 max-w-6xl mx-auto scroll-mt-24">
                     <div class="rounded-[26px] bg-white border border-slate-200/80 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1 hover:border-emerald-200 transition-all duration-300 text-left">
                         <div class="w-11 h-11 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-3.5 shadow-sm">
                             <i data-lucide="file-text" class="w-5 h-5"></i>
@@ -554,7 +582,7 @@
                     </div>
 
                     <div class="rounded-[26px] bg-white border border-slate-200/80 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1 hover:border-emerald-200 transition-all duration-300 text-left">
-                        <div class="w-11 h-11 bg-teal-50 text-teal-600 rounded-2xl flex items-center justify-center mb-3.5 shadow-sm">
+                        <div class="w-11 h-11 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-3.5 shadow-sm">
                             <i data-lucide="check-check" class="w-5 h-5"></i>
                         </div>
                         <div class="text-3xl font-black text-emerald-600 tracking-tight" x-text="reports.filter(r => r.status === 'Selesai').length"></div>
@@ -571,7 +599,7 @@
                 </div>
 
                 <!-- Visual Workflow Cards -->
-                <div class="mt-20 border-t border-slate-200/60 pt-16">
+                <div id="alur-kerja" class="mt-20 border-t border-slate-200/60 pt-16 text-center scroll-mt-24">
                     <h2 class="text-xs font-extrabold text-emerald-700 uppercase tracking-widest mb-3">Cara Kerja Sistem</h2>
                     <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mb-10 tracking-tight">Alur Penyelesaian Laporan</h3>
 
@@ -597,7 +625,7 @@
         </section>
 
         <!-- PAGE 7: ADMIN REPORT MANAGEMENT -->
-        <section x-show="currentPage === 'admin-pengaduan'" class="min-h-screen bg-slate-50/70 px-5 py-8 sm:px-8 lg:px-10">
+        <section x-cloak x-show="currentPage === 'admin-pengaduan'" class="min-h-screen bg-slate-50/70 px-5 py-8 sm:px-8 lg:px-10">
             <div class="mx-auto max-w-[1440px]">
                 <header class="mb-7 flex flex-col justify-between gap-4 md:flex-row md:items-center">
                     <div>
@@ -684,7 +712,7 @@
         </section>
 
         <!-- PAGE 8: OFFICER MANAGEMENT -->
-        <section x-show="currentPage === 'admin-petugas'" class="min-h-screen bg-slate-50/70 px-5 py-8 sm:px-8 lg:px-10">
+        <section x-cloak x-show="currentPage === 'admin-petugas'" class="min-h-screen bg-slate-50/70 px-5 py-8 sm:px-8 lg:px-10">
             <div class="mx-auto max-w-[1440px]">
                 <header class="mb-7 flex flex-col justify-between gap-4 md:flex-row md:items-center">
                     <div>
@@ -731,7 +759,7 @@
         </section>
 
         <!-- PAGE 2: AUTH - REGISTER -->
-        <section x-show="currentPage === 'register'" class="py-12 max-w-2xl mx-auto px-4">
+        <section x-cloak x-show="currentPage === 'register'" class="py-12 max-w-2xl mx-auto px-4">
             <div class="bg-white p-6 sm:p-10 rounded-3xl border border-slate-200 shadow-2xl">
                 <div class="text-center mb-8">
                     <div class="inline-flex p-3 bg-brand-50 text-brand-600 rounded-2xl mb-3"><i data-lucide="user-plus" class="w-6 h-6"></i></div>
@@ -778,7 +806,7 @@
         </section>
 
         <!-- PAGE 2: AUTH - LOGIN -->
-        <section x-show="currentPage === 'login'" class="py-16 flex justify-center items-center px-4">
+        <section x-cloak x-show="currentPage === 'login'" class="py-16 flex justify-center items-center px-4">
             <div class="bg-white p-8 sm:p-10 rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-32 h-32 bg-brand-500/10 rounded-bl-full pointer-events-none"></div>
 
@@ -787,7 +815,7 @@
                         <i data-lucide="lock" class="w-6 h-6"></i>
                     </div>
                     <h2 class="text-2xl font-black text-slate-900">Selamat Datang</h2>
-                    <p class="text-xs text-slate-400 mt-1">Masuk untuk mengelola & memantau pengaduan</p>
+                    <p class="text-xs text-slate-400 mt-1">Masuk untuk mengelola &amp; memantau pengaduan</p>
                 </div>
 
                 <form @submit.prevent="login()" class="space-y-4">
@@ -812,20 +840,33 @@
                     </button>
                 </form>
 
-                <div class="mt-8 text-center text-xs text-slate-400 border-t border-slate-100 pt-6">
+                <!-- Simulasi Cepat 1-Klik Demo -->
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <p class="text-[10px] font-black uppercase tracking-wider text-slate-400 text-center mb-3">Simulasi Cepat (1-Klik Demo)</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" @click="setRole('warga')" class="py-2.5 px-3 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="users" class="w-3.5 h-3.5"></i> Demo Warga
+                        </button>
+                        <button type="button" @click="setRole('admin')" class="py-2.5 px-3 rounded-xl bg-[#0b2118] text-emerald-300 text-xs font-bold hover:bg-[#153a2c] transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Demo Admin
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-6 text-center text-xs text-slate-400 border-t border-slate-100 pt-5">
                     Belum memiliki akun resmi? <a @click="currentPage = 'register'" class="text-brand-600 font-extrabold cursor-pointer hover:underline">Registrasi Warga Baru</a>
                 </div>
             </div>
         </section>
 
-        <!-- PAGE 4: WARGA DASHBOARD (Modul 7 - Multi-Criteria Filter & Search) -->
-        <section x-show="currentPage === 'warga-dashboard'" class="min-h-screen bg-[#f8fafc] px-5 py-8 sm:px-8 lg:px-10">
+        <!-- PAGE 4: WARGA DASHBOARD -->
+        <section x-cloak x-show="currentPage === 'warga-dashboard'" class="min-h-screen bg-[#f8fafc] px-5 py-8 sm:px-8 lg:px-10">
             <div class="mx-auto max-w-[1440px]">
 
                 <!-- WELCOME BANNER & HEADER (HORIZONTAL MODERN) -->
                 <header class="mb-7 flex flex-col justify-between gap-5 rounded-[26px] border border-slate-200/80 bg-white px-7 py-6 shadow-[0_4px_25px_rgba(0,0,0,0.03)] md:flex-row md:items-center">
                     <div class="flex items-center gap-4">
-                        <div class="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-600/20">
+                        <div class="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-600/20">
                             <i data-lucide="sparkles" class="h-6 w-6"></i>
                         </div>
                         <div>
@@ -840,10 +881,23 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-3 shrink-0">
-                        <button class="relative flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-emerald-300 hover:text-emerald-700 hover:bg-slate-50" title="Notifikasi">
-                            <i data-lucide="bell" class="h-5 w-5"></i><span class="absolute right-2.5 top-2.5 h-2 w-2 rounded-full border-2 border-white bg-red-500"></span>
-                        </button>
-                        <button @click="currentPage = 'warga-buat'" class="flex h-11 items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 text-xs font-bold text-white shadow-md shadow-emerald-600/20 transition duration-200">
+                        <div class="relative" @click.outside="showNotifications = false">
+                            <button @click="showNotifications = !showNotifications" class="relative flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-emerald-300 hover:text-emerald-700 hover:bg-slate-50" title="Notifikasi">
+                                <i data-lucide="bell" class="h-5 w-5"></i><span class="absolute right-2.5 top-2.5 h-2 w-2 rounded-full border-2 border-white bg-red-500"></span>
+                            </button>
+                            <div x-cloak x-show="showNotifications" class="absolute right-0 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl z-30">
+                                <p class="text-[10px] font-black uppercase tracking-wider text-slate-400 px-2 pb-2 border-b border-slate-100">Notifikasi Terbaru</p>
+                                <div class="divide-y divide-slate-100 max-h-60 overflow-y-auto">
+                                    <template x-for="item in myReports.slice(0, 3)" :key="'notif-warga-' + item.id">
+                                        <button @click="viewDetail(item); showNotifications = false" class="w-full text-left px-2 py-2.5 hover:bg-emerald-50/50 rounded-xl transition">
+                                            <p class="text-xs font-bold text-slate-800 truncate" x-text="item.judul"></p>
+                                            <p class="text-[10px] text-slate-400 mt-0.5" x-text="item.id + ' • Status: ' + item.status"></p>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                        <button @click="openNewReportForm()" class="flex h-11 items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 text-xs font-bold text-white shadow-md shadow-emerald-600/20 transition duration-200">
                             <i data-lucide="plus" class="h-4 w-4"></i>Buat Pengaduan
                         </button>
                     </div>
@@ -889,7 +943,13 @@
                                         <td class="px-6 py-5 text-slate-600" x-text="item.kategori"></td>
                                         <td class="whitespace-nowrap px-6 py-5 text-slate-500" x-text="item.tanggal"></td>
                                         <td class="px-6 py-5"><span class="inline-flex rounded-full px-3 py-1 text-[10px] font-black uppercase" :class="getStatusBadgeClass(item.status)" x-text="item.status"></span></td>
-                                        <td class="px-6 py-5 text-right"><button @click="viewDetail(item)" class="rounded-xl border border-slate-200 px-3 py-2 font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700">Lihat Detail</button></td>
+                                        <td class="px-6 py-5 text-right">
+                                            <div class="flex justify-end gap-2">
+                                                <button x-show="item.status === 'Pending'" @click="editReport(item)" class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 font-bold text-amber-700 transition hover:bg-amber-100">Edit</button>
+                                                <button x-show="item.status === 'Pending'" @click="deleteReport(item)" class="rounded-xl border border-red-200 bg-red-50 px-3 py-2 font-bold text-red-600 transition hover:bg-red-100">Hapus</button>
+                                                <button @click="viewDetail(item)" class="rounded-xl border border-slate-200 px-3 py-2 font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700">Lihat Detail</button>
+                                            </div>
+                                        </td>
                                     </tr>
                                 </template>
                             </tbody>
@@ -904,16 +964,16 @@
             </div>
         </section>
 
-        <!-- PAGE 5: FORM BUAT PENGADUAN (Modul 2, 3, 4 - Incident, Geo Location & Media Processing) -->
-        <section x-show="currentPage === 'warga-buat'" class="py-8 max-w-3xl mx-auto px-4">
+        <!-- PAGE 5: FORM BUAT PENGADUAN -->
+        <section x-cloak x-show="currentPage === 'warga-buat'" class="py-8 max-w-3xl mx-auto px-4">
             <div class="bg-white p-6 sm:p-10 rounded-3xl border border-slate-200 shadow-xl">
 
                 <div class="flex items-center space-x-3 mb-6 pb-4 border-b border-slate-100">
-                    <button @click="currentPage = 'warga-dashboard'" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500 transition">
+                    <button @click="cancelReportForm()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500 transition">
                         <i data-lucide="arrow-left" class="w-5 h-5"></i>
                     </button>
                     <div>
-                        <h1 class="text-xl font-black text-slate-900">Formulir Pengaduan Warga</h1>
+                        <h1 class="text-xl font-black text-slate-900" x-text="editingReportId ? 'Edit Pengaduan Warga' : 'Formulir Pengaduan Warga'"></h1>
                         <p class="text-xs text-slate-400">Lengkapi klasifikasi insiden, tagging lokasi, dan bukti media visual.</p>
                     </div>
                 </div>
@@ -926,17 +986,17 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kategori Permasalahan (Modul 2)</label>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kategori Permasalahan</label>
                             <select x-model="newReport.kategori" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-bold bg-white text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                                <option value="Infrastruktur">Infrastruktur & Jalan</option>
-                                <option value="Kebersihan">Kebersihan & Sampah</option>
-                                <option value="Fasilitas Publik">Fasilitas Publik & PJU</option>
-                                <option value="Keamanan">Keamanan & Ketertiban</option>
+                                <option value="Infrastruktur">Infrastruktur &amp; Jalan</option>
+                                <option value="Kebersihan">Kebersihan &amp; Sampah</option>
+                                <option value="Fasilitas Publik">Fasilitas Publik &amp; PJU</option>
+                                <option value="Keamanan">Keamanan &amp; Ketertiban</option>
                                 <option value="Lainnya">Lainnya</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Wilayah / RT / RW (Modul 3)</label>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Wilayah / RT / RW</label>
                             <input type="text" x-model="newReport.rtRw" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="RT 03 / RW 04 Kel. Sukamaju">
                         </div>
                     </div>
@@ -951,9 +1011,9 @@
                         <textarea x-model="newReport.deskripsi" rows="4" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="Jelaskan kondisi detail kejadian, waktu terjadinya kendala, dan dampaknya..."></textarea>
                     </div>
 
-                    <!-- File Image Upload Preview Box (Modul 4) -->
+                    <!-- File Image Upload Preview Box -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Unggah Foto Bukti Kejadian (Modul 4 - Media Processing)</label>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Unggah Foto Bukti Kejadian</label>
                         <div class="border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-2xl p-6 text-center transition cursor-pointer bg-slate-50/50 relative">
                             <input type="file" accept="image/*" @change="handleFileUpload" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                             <template x-if="!newReport.foto">
@@ -976,25 +1036,23 @@
                     </div>
 
                     <div class="flex justify-end space-x-3 pt-4 border-t border-slate-100">
-                        <button type="button" @click="currentPage = 'warga-dashboard'" class="px-6 py-3 border border-slate-300 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-50 transition">
+                        <button type="button" @click="cancelReportForm()" class="px-6 py-3 border border-slate-300 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-50 transition">
                             Batal
                         </button>
-                        <button type="submit" class="px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold rounded-xl text-xs shadow-md transition">
-                            Kirimkan Pengaduan
-                        </button>
+                        <button type="submit" class="px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold rounded-xl text-xs shadow-md transition" x-text="editingReportId ? 'Simpan Perubahan' : 'Kirimkan Pengaduan'"></button>
                     </div>
                 </form>
             </div>
         </section>
 
         <!-- PAGE 6: ADMIN DASHBOARD -->
-        <section x-show="currentPage === 'admin-dashboard'" class="min-h-screen bg-[#f8fafc] px-5 py-8 sm:px-8 lg:px-10">
+        <section x-cloak x-show="currentPage === 'admin-dashboard'" class="min-h-screen bg-[#f8fafc] px-5 py-8 sm:px-8 lg:px-10">
             <div class="mx-auto max-w-[1440px]">
 
                 <!-- WELCOME BANNER & HEADER (HORIZONTAL MODERN) -->
                 <header class="mb-7 flex flex-col justify-between gap-5 rounded-[26px] border border-slate-200/80 bg-white px-7 py-6 shadow-[0_4px_25px_rgba(0,0,0,0.03)] md:flex-row md:items-center">
                     <div class="flex items-center gap-4">
-                        <div class="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-600/20">
+                        <div class="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-600/20">
                             <i data-lucide="sparkles" class="h-6 w-6"></i>
                         </div>
                         <div>
@@ -1009,10 +1067,23 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-3 shrink-0">
-                        <button class="relative flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-emerald-300 hover:text-emerald-700 hover:bg-slate-50" title="Notifikasi">
-                            <i data-lucide="bell" class="h-5 w-5"></i>
-                            <span class="absolute right-2.5 top-2.5 h-2 w-2 rounded-full border-2 border-white bg-red-500"></span>
-                        </button>
+                        <div class="relative" @click.outside="showNotifications = false">
+                            <button @click="showNotifications = !showNotifications" class="relative flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-emerald-300 hover:text-emerald-700 hover:bg-slate-50" title="Notifikasi">
+                                <i data-lucide="bell" class="h-5 w-5"></i>
+                                <span class="absolute right-2.5 top-2.5 h-2 w-2 rounded-full border-2 border-white bg-red-500"></span>
+                            </button>
+                            <div x-cloak x-show="showNotifications" class="absolute right-0 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl z-30">
+                                <p class="text-[10px] font-black uppercase tracking-wider text-slate-400 px-2 pb-2 border-b border-slate-100">Aktivitas Laporan Masuk</p>
+                                <div class="divide-y divide-slate-100 max-h-60 overflow-y-auto">
+                                    <template x-for="item in reports.slice(0, 3)" :key="'notif-admin-' + item.id">
+                                        <button @click="viewDetail(item); showNotifications = false" class="w-full text-left px-2 py-2.5 hover:bg-emerald-50/50 rounded-xl transition">
+                                            <p class="text-xs font-bold text-slate-800 truncate" x-text="item.judul"></p>
+                                            <p class="text-[10px] text-slate-400 mt-0.5" x-text="item.pelapor + ' • Status: ' + item.status"></p>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
                         <button @click="exportReportsCsv()" class="flex h-11 items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 text-xs font-bold text-white shadow-md shadow-emerald-600/20 transition duration-200">
                             <i data-lucide="download" class="h-4 w-4"></i>
                             Ekspor CSV
@@ -1176,13 +1247,13 @@
                 </section>
             </div>
         </section>
-        <!-- PAGE 7: DETAIL PENGADUAN & RESPONSE TIMELINE (Modul 5, 6 & 10) -->
-        <section x-show="currentPage === 'warga-detail-pengaduan' || currentPage === 'admin-detail-pengaduan'" class="py-8 max-w-4xl mx-auto px-4">
+        <!-- PAGE 7: DETAIL PENGADUAN & RESPONSE TIMELINE -->
+        <section x-cloak x-show="currentPage === 'warga-detail-pengaduan' || currentPage === 'admin-detail-pengaduan'" class="py-8 max-w-4xl mx-auto px-4">
             <template x-if="selectedReport">
                 <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden">
 
                     <!-- Detail Header Bar -->
-                    <div class="p-6 sm:p-8 bg-slate-900 text-white flex flex-wrap justify-between items-start gap-4">
+                    <div class="p-6 sm:p-8 bg-[#0b2118] text-white flex flex-wrap justify-between items-start gap-4">
                         <div>
                             <div class="flex items-center space-x-3 mb-2">
                                 <span class="font-mono text-xs font-bold text-slate-400" x-text="selectedReport.id"></span>
@@ -1225,9 +1296,23 @@
                             <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-700 leading-relaxed font-medium" x-text="selectedReport.deskripsi"></div>
                         </div>
 
-                        <!-- Timeline History & Responses (Modul 5 & 6 Workflow State Engine) -->
+                        <!-- Official Officer Response Box -->
+                        <template x-if="selectedReport.tanggapan">
+                            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-black text-emerald-800 uppercase tracking-wider">
+                                        <i data-lucide="message-square-check" class="w-4 h-4 text-emerald-600"></i>
+                                        Tanggapan Resmi Petugas
+                                    </span>
+                                    <span class="text-[11px] font-bold text-emerald-700" x-text="selectedReport.petugasResponder || 'Petugas Admin Wilayah'"></span>
+                                </div>
+                                <p class="text-xs text-emerald-950 leading-relaxed font-medium" x-text="selectedReport.tanggapan"></p>
+                            </div>
+                        </template>
+
+                        <!-- Timeline History & Responses -->
                         <div class="border-t border-slate-100 pt-6">
-                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-6">Linimasa Penanganan & Dispatch Petugas (Modul 5 & 6)</h4>
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-6">Linimasa Penanganan &amp; Dispatch Petugas</h4>
 
                             <div class="space-y-6 relative before:absolute before:inset-0 before:left-4 before:w-0.5 before:bg-slate-200">
                                 <template x-for="item in selectedReport.history" :key="item.id">
@@ -1284,21 +1369,21 @@
                             </button>
                         </div>
 
-                        <!-- Admin Action Box (Modul 10 - Administrative Audit & Action Panel) -->
+                        <!-- Admin Action Box -->
                         <template x-if="role === 'admin'">
-                            <div class="bg-slate-900 text-white p-6 sm:p-8 rounded-3xl space-y-4 shadow-xl border border-slate-800 mt-8">
-                                <div class="flex items-center space-x-2 border-b border-slate-800 pb-3">
-                                    <i data-lucide="sliders" class="w-4 h-4 text-amber-400"></i>
-                                    <h4 class="text-xs font-extrabold text-amber-400 uppercase tracking-wider">Aksi Panel Petugas Administrator (Modul 10)</h4>
+                            <div class="bg-[#0b2118] text-white p-6 sm:p-8 rounded-3xl space-y-4 shadow-xl border border-[#163a2c] mt-8">
+                                <div class="flex items-center space-x-2 border-b border-white/10 pb-3">
+                                    <i data-lucide="sliders" class="w-4 h-4 text-emerald-400"></i>
+                                    <h4 class="text-xs font-extrabold text-emerald-300 uppercase tracking-wider">Panel Aksi Petugas Administrator</h4>
                                 </div>
 
                                 <div>
-                                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Ubah Status Pengaduan Workflow</label>
-                                    <div class="grid grid-cols-4 gap-2">
-                                        <button @click="updateStatus('Pending')" :class="selectedReport.status === 'Pending' ? 'bg-amber-500 text-white font-extrabold' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'" class="py-2.5 rounded-xl text-xs transition">Pending</button>
-                                        <button @click="updateStatus('Proses')" :class="selectedReport.status === 'Proses' ? 'bg-teal-600 text-white font-extrabold' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'" class="py-2.5 rounded-xl text-xs transition">Proses</button>
-                                        <button @click="updateStatus('Selesai')" :class="selectedReport.status === 'Selesai' ? 'bg-emerald-600 text-white font-extrabold' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'" class="py-2.5 rounded-xl text-xs transition">Selesai</button>
-                                        <button @click="updateStatus('Ditolak')" :class="selectedReport.status === 'Ditolak' ? 'bg-red-600 text-white font-extrabold' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'" class="py-2.5 rounded-xl text-xs transition">Ditolak</button>
+                                    <label class="block text-[10px] font-bold text-emerald-200/70 uppercase tracking-wider mb-2">Ubah Status Pengaduan Workflow</label>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                        <button @click="updateStatus('Pending')" :class="selectedReport.status === 'Pending' ? 'bg-amber-500 text-white font-extrabold' : 'bg-[#163a2c] text-slate-300 hover:bg-[#1f4d3b]'" class="py-2.5 rounded-xl text-xs transition">Pending</button>
+                                        <button @click="updateStatus('Proses')" :class="selectedReport.status === 'Proses' ? 'bg-teal-600 text-white font-extrabold' : 'bg-[#163a2c] text-slate-300 hover:bg-[#1f4d3b]'" class="py-2.5 rounded-xl text-xs transition">Proses</button>
+                                        <button @click="updateStatus('Selesai')" :class="selectedReport.status === 'Selesai' ? 'bg-emerald-600 text-white font-extrabold' : 'bg-[#163a2c] text-slate-300 hover:bg-[#1f4d3b]'" class="py-2.5 rounded-xl text-xs transition">Selesai</button>
+                                        <button @click="updateStatus('Ditolak')" :class="selectedReport.status === 'Ditolak' ? 'bg-red-600 text-white font-extrabold' : 'bg-[#163a2c] text-slate-300 hover:bg-[#1f4d3b]'" class="py-2.5 rounded-xl text-xs transition">Ditolak</button>
                                     </div>
                                 </div>
 
@@ -1323,15 +1408,15 @@
             </template>
         </section>
 
-        <!-- PAGE 8: PROFIL WARGA -->
-        <section x-show="currentPage === 'warga-profil' || currentPage === 'admin-profil'" class="py-8 max-w-4xl mx-auto px-4">
+        <!-- PAGE 8: PROFIL WARGA & ADMIN -->
+        <section x-cloak x-show="currentPage === 'warga-profil' || currentPage === 'admin-profil'" class="py-8 max-w-4xl mx-auto px-4">
             <div class="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
-                <div class="p-6 sm:p-8 bg-slate-900 text-white flex items-center gap-4">
+                <div class="p-6 sm:p-8 bg-[#0b2118] text-white flex items-center gap-4">
                     <img x-show="currentUser.avatar" :src="currentUser.avatar" alt="Foto profil" class="w-16 h-16 rounded-2xl object-cover">
-                    <div x-show="!currentUser.avatar" class="w-16 h-16 bg-gradient-to-tr from-emerald-600 to-teal-700 rounded-2xl flex items-center justify-center font-black text-2xl" x-text="currentUser.initial"></div>
+                    <div x-show="!currentUser.avatar" class="w-16 h-16 bg-gradient-to-tr from-emerald-600 to-teal-700 rounded-2xl flex items-center justify-center font-black text-2xl" x-text="role === 'admin' ? 'AD' : currentUser.initial"></div>
                     <div>
-                        <h2 class="text-xl font-black" x-text="currentUser.nama"></h2>
-                        <p class="text-xs text-slate-400 font-mono" x-text="'NIK: ' + currentUser.nik"></p>
+                        <h2 class="text-xl font-black" x-text="role === 'admin' ? 'Administrator' : currentUser.nama"></h2>
+                        <p class="text-xs text-emerald-300/80 font-mono" x-text="role === 'admin' ? 'ADM-001 • Petugas Wilayah' : 'NIK: ' + currentUser.nik"></p>
                     </div>
                 </div>
 
@@ -1394,7 +1479,7 @@
     </main>
 
     <!-- FOOTER -->
-    <footer x-show="!(isLoggedIn && (role === 'admin' || role === 'warga')) || currentPage === 'landing'" class="bg-white border-t border-slate-200/80 py-8 mt-12">
+    <footer x-cloak x-show="!(isLoggedIn && (role === 'admin' || role === 'warga')) || currentPage === 'landing'" class="bg-white border-t border-slate-200/80 py-8 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400 font-medium">
             <div class="flex items-center space-x-2">
                 <div class="w-5 h-5 bg-emerald-600 text-white rounded-lg flex items-center justify-center text-[10px] font-black">E</div>
@@ -1414,9 +1499,11 @@
 
         function reportApp() {
             return {
-                currentPage: 'admin-dashboard',
-                isLoggedIn: true,
-                role: 'admin',
+                currentPage: @js($initialPage ?? 'landing'),
+                isLoggedIn: @js($initialLoggedIn ?? false),
+                role: @js($initialRole ?? 'warga'),
+                mobileMenuOpen: false,
+                showNotifications: false,
                 filterStatus: 'all',
                 filterCategory: 'all',
                 searchQuery: '',
@@ -1436,6 +1523,8 @@
 
                 init() {
                     this.$watch('currentPage', () => {
+                        this.mobileMenuOpen = false;
+                        this.showNotifications = false;
                         this.$nextTick(() => lucide.createIcons());
                     });
                 },
@@ -1688,10 +1777,32 @@
                     }
                 },
 
+                openNewReportForm() {
+                    this.editingReportId = null;
+                    this.newReport = { judul: '', kategori: 'Infrastruktur', rtRw: '', lokasi: '', deskripsi: '', foto: '' };
+                    this.currentPage = 'warga-buat';
+                },
+
+                cancelReportForm() {
+                    this.editingReportId = null;
+                    this.newReport = { judul: '', kategori: 'Infrastruktur', rtRw: '', lokasi: '', deskripsi: '', foto: '' };
+                    this.currentPage = 'warga-dashboard';
+                },
+
                 saveTanggapan() {
                     if (this.selectedReport) {
-                        this.selectedReport.tanggapan = this.adminTanggapan;
+                        const pesan = this.adminTanggapan.trim();
+                        this.selectedReport.tanggapan = pesan;
                         this.selectedReport.petugasResponder = 'Petugas Admin Wilayah';
+                        if (pesan) {
+                            this.selectedReport.history.push({
+                                id: Date.now(),
+                                type: 'status',
+                                timestamp: new Date().toLocaleString('id-ID'),
+                                title: 'Tanggapan Resmi Petugas',
+                                description: pesan
+                            });
+                        }
                         this.showToast('Tanggapan resmi petugas berhasil disimpan!', 'success', 'check-check');
                     }
                 },

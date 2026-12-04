@@ -12,9 +12,19 @@ class LaporanFactory extends Factory
         return [
             'pelapor_id' => User::factory(),
             'judul' => fake()->sentence(5),
-            'detail' => fake()->paragraph(),
+            'deskripsi' => fake()->paragraph(),
             'tanggal' => fake()->dateTimeBetween('-30 days', 'now')->format('Y-m-d'),
             'status' => 'pending',
         ];
+    }
+
+    public function proses(): static
+    {
+        return $this->state(fn (): array => ['status' => 'proses']);
+    }
+
+    public function selesai(): static
+    {
+        return $this->state(fn (): array => ['status' => 'selesai']);
     }
 }

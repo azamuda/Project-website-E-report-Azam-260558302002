@@ -10,17 +10,21 @@ class Laporan extends Model
 {
     use HasFactory;
 
-    public const STATUES = [
-        'Pending' => 'menunggu',
+    public const STATUSES = [
+        'pending' => 'menunggu',
         'proses' => 'diproses',
         'selesai' => 'selesai',
     ];
+
+    public const STATUES = self::STATUSES;
 
     protected $fillable = [
         'judul',
         'deskripsi',
         'tanggal',
         'foto',
+        'status',
+        'pelapor_id',
     ];
 
     protected $attributes = [
@@ -41,7 +45,7 @@ class Laporan extends Model
 
     public function statusDescription(): string
     {
-        return match ($this->status) {
+        return match (strtolower((string) $this->status)) {
             'proses' => 'pengaduan sedang ditindaklanjuti',
             'selesai' => 'pengaduan telah selesai ditangani',
             default => 'pengaduan menunggu peninjauan admin',

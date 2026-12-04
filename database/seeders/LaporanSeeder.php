@@ -9,6 +9,13 @@ class LaporanSeeder extends Seeder
 {
     public function run(): void
     {
-        Laporan::factory()->count(20)->create();
+        Laporan::factory()
+            ->count(20)
+            ->sequence(
+                ['status' => 'pending'],
+                ['status' => 'proses'],
+                ['status' => 'selesai'],
+            )
+            ->create();
     }
 }
