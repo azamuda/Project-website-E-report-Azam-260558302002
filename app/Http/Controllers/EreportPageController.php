@@ -84,12 +84,12 @@ class EreportPageController extends Controller
             'categories' => Laporan::CATEGORIES,
             'csrfToken' => csrf_token(),
             'routes' => [
-                'home' => route('home'),
-                'login' => route('login'),
-                'register' => route('register'),
-                'wargaDashboard' => route('warga.dashboard'),
-                'adminDashboard' => route('admin.dashboard'),
-                'exportCsv' => route('laporans.export'),
+                'home' => route('home', [], false),
+                'login' => route('login', [], false),
+                'register' => route('register', [], false),
+                'wargaDashboard' => route('warga.dashboard', [], false),
+                'adminDashboard' => route('admin.dashboard', [], false),
+                'exportCsv' => route('laporans.export', [], false),
             ],
         ];
 

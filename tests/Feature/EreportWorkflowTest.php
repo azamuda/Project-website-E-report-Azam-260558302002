@@ -283,3 +283,14 @@ it('restricts csv export to admin users only', function (): void {
     $response->assertSuccessful();
     expect($response->headers->get('content-type'))->toContain('text/csv');
 });
+
+it('generates https asset urls when served behind an https reverse proxy', function (): void {
+    $response = $this->withHeaders([
+        'X-Forwarded-Proto' => 'https',
+        'X-Forwarded-Host' => 'e-report.zamore.my.id',
+        'Host' => 'e-report.zamore.my.id',
+    ])->get('/');
+
+    $response->assertSuccessful()
+        ->assertDontSee('http://e-report.zamore.my.id/build/', false);
+});
