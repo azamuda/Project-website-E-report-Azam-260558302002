@@ -1,37 +1,49 @@
 # E-Report — Sistem Layanan Pengaduan & Aspirasi Warga
 
-**E-Report** adalah aplikasi web berbasis **Laravel** yang dirancang untuk memfasilitasi masyarakat dalam menyampaikan pengaduan permasalahan lingkungan secara digital, transparan, dan terstruktur, serta memudahkan petugas atau administrator dalam memverifikasi, memantau progres, dan menindaklanjuti setiap laporan.
+**E-Report** adalah aplikasi web full-stack berbasis **Laravel 13** yang dirancang untuk memfasilitasi masyarakat dalam menyampaikan pengaduan permasalahan lingkungan secara digital, transparan, dan terstruktur, serta memudahkan petugas atau administrator dalam memverifikasi, menugaskan tim lapangan, dan menindaklanjuti setiap laporan dengan persistensi database.
 
 Project ini disusun sebagai pemenuhan tugas akhir mata kuliah pada **Program Studi Teknologi Rekayasa Perangkat Lunak (TRPL) Semester 1**.
 
 - **Repository GitHub Publik**: [https://github.com/azamuda/Project-website-E-report-Azam-260558302002](https://github.com/azamuda/Project-website-E-report-Azam-260558302002)
-- **Live Demo (Vercel)**: [https://e-report-black.vercel.app](https://e-report-black.vercel.app)
+- **Live Demo (Custom Domain / Vercel)**: [https://e-report.zamore.my.id](https://e-report.zamore.my.id)
 
 ---
 
 ## Fitur Utama
 
-### 1. Halaman Publik (Landing Page)
-- **Hero Section Modern 2-Kolom**: Menampilkan informasi layanan 24/7, tombol CTA interaktif (*Buat Pengaduan Sekarang* dan *Lihat Laporan Warga*), trust indicators (`24/7 Layanan Aktif`, `1.500+ Aduan Terselesaikan`, `100% Transparan`), ilustrasi kota asri ramah lingkungan, serta *floating UI status cards*.
-- **Statistik Publik Real-Time**: Menampilkan ringkasan total pengaduan, status *Pending*, *Proses*, *Selesai*, serta persentase tingkat penyelesaian.
-- **Alur Kerja Transparan**: Penjelasan 3 tahapan pelaporan mulai dari unggah pengaduan, verifikasi & dispatch, hingga tindak lanjut selesai.
+### 1. Halaman Publik & Transparansi (Landing Page)
+- **Hero Section Modern 2-Kolom**: Informasi layanan aktif 24/7, tombol CTA interaktif (*Buat Pengaduan Sekarang* dan *Lihat Laporan Warga*), trust indicators (`24/7 Layanan Aktif`, `1.500+ Aduan Terselesaikan`, `100% Transparan`), ilustrasi kota asri, serta *floating UI status cards*.
+- **Statistik Publik Real-Time**: Ringkasan jumlah total pengaduan, status *Pending*, *Proses*, *Selesai*, serta persentase tingkat penyelesaian langsung dari database.
+- **Lacak Tiket & Feed Laporan Publik (`#laporan-publik`)**: Pencarian status pengaduan instan berdasarkan kode tiket (`REP-YYYY-XXX` melalui `GET /api/laporans/track/{kode}`) serta filter status/kata kunci tanpa perlu login.
+- **Alur Kerja Transparan**: Penjelasan 3 tahapan pelaporan mulai dari unggah pengaduan, verifikasi & dispatch petugas, hingga tindak lanjut selesai.
 
 ### 2. Portal Warga
-- **Autentikasi & Registrasi**: Simulasi masuk dan pendaftaran akun warga dilengkapi validasi NIK 16 digit serta mode demo 1-klik.
-- **Dashboard Warga**: Banner sambutan personal, ringkasan statistik pengaduan pribadi, notifikasi aktivitas terbaru, serta tabel riwayat laporan dengan pencarian cepat.
-- **Manajemen Pengaduan**: Form buat pengaduan dengan kategori, tagging wilayah RT/RW, lokasi detail, dan unggah preview foto bukti; mendukung **Edit** dan **Hapus** untuk laporan berstatus `Pending`.
-- **Detail & Linimasa Pengaduan**: Menampilkan histori penanganan langkah demi langkah, tanggapan resmi petugas, kolom diskusi warga, serta fitur **Cetak / Unduh PDF Bukti Pengaduan**.
-- **Pengaturan Profil**: Pembaruan data diri, pasfoto profil, dan ganti kata sandi.
+- **Autentikasi & Registrasi Terhubung Database**: Login menggunakan Email atau NIK 16 digit (dengan rate limiter), registrasi warga baru dengan validasi NIK 16 digit + konfirmasi kata sandi, serta mode demo 1-klik.
+- **Dashboard Warga**: Banner sambutan personal, notifikasi aktivitas, kartu KPI yang dapat diklik untuk memfilter status, tabel & kartu mobile riwayat laporan pribadi dengan pencarian cepat.
+- **Manajemen Pengaduan & Otorisasi**: Form buat/edit pengaduan dengan kategori, wilayah RT/RW, lokasi detail, unggah drag-and-drop foto bukti (dikonversi aman ke Data URI), serta otorisasi `LaporanPolicy` sehingga warga hanya dapat mengedit/menghapus laporan miliknya yang masih berstatus `Pending`.
+- **Detail, Diskusi & Linimasa Pengaduan**: Progress stepper 4 tahap, lightbox zoom foto bukti, linimasa riwayat penanganan, tanggapan resmi petugas, diskusi berlabel role, serta fitur **Cetak / Unduh PDF Bukti Pengaduan**.
+- **Pengaturan Profil**: Pembaruan data diri, pasfoto profil, dan ganti kata sandi dengan validasi kata sandi lama.
 
 ### 3. Control Center Admin / Petugas
-- **Dashboard Administrator**: Statistik ringkasan status pengaduan, grafik tren pengaduan bulanan, tingkat penyelesaian keseluruhan, tabel daftar pengaduan, serta kartu laporan berfoto.
-- **Kelola Pengaduan**: Filter berdasarkan status (`Semua`, `Pending`, `Proses`, `Selesai`), filter kategori, pencarian kata kunci, pembaruan status cepat, dan **Ekspor Data ke CSV**.
-- **Panel Respon & Bukti Penanganan**: Admin dapat mengubah status workflow (`Pending`, `Proses`, `Selesai`, `Ditolak`), mengirim tanggapan resmi, serta mengunggah foto bukti penanganan selesai.
-- **Data Petugas Lapangan**: Tambah data petugas baru, ubah status aktif/nonaktif, dan tugaskan laporan kepada petugas terkait.
+- **Dashboard Administrator**: Statistik ringkasan status pengaduan yang dapat diklik, grafik tren 6 bulan terakhir yang dihitung dinamis dari database, distribusi kategori, tingkat penyelesaian, serta daftar laporan dan sorotan bukti visual terbaru.
+- **Kelola Pengaduan**: Filter status (`Semua`, `Pending`, `Proses`, `Selesai`, `Ditolak`), filter 5 kategori, pencarian kata kunci, pembaruan status cepat, dan **Ekspor Data ke CSV** khusus administrator.
+- **Panel Respon & Bukti Penanganan**: Admin dapat mengubah status workflow (`Pending`, `Proses`, `Selesai`, `Ditolak`), menugaskan petugas lapangan, mengirim tanggapan resmi, serta mengunggah foto bukti penanganan selesai.
+- **Data Petugas Lapangan (`Petugas`)**: Tambah petugas baru, ubah status `Aktif`/`Nonaktif`, dan tugaskan laporan kepada petugas terkait dengan sinkronisasi otomatis jumlah tugas aktif (`tugas_aktif`).
 
-### 4. Skema Database & Eloquent ORM
-- Relasi `One-to-Many` antara `User` (`hasMany`) dan `Laporan` (`belongsTo`).
-- Migrasi terstruktur (`users`, `laporans`, `sessions`, `cache`, `jobs`), `Factory`, dan `Seeder` untuk menghasilkan data uji secara otomatis.
+### 4. Skema Database, Policy & Keamanan
+- Relasi Eloquent `User` (`hasMany`) ↔ `Laporan` (`belongsTo`), serta tabel `petugas` untuk manajemen tim lapangan.
+- Proteksi sesi Laravel + CSRF token rotation, validasi `FormRequest` di setiap endpoint, `LaporanPolicy` untuk kontrol kepemilikan/status, serta konfigurasi reverse-proxy HTTPS (`trustProxies` + `URL::forceScheme('https')`) untuk Vercel.
+
+---
+
+## Akun Demo
+
+Anda dapat mencoba langsung dengan tombol **Mode Warga / Admin** (1-klik) atau login manual pada `/login`:
+
+| Role | Email / NIK | Kata Sandi |
+| :--- | :--- | :--- |
+| **Administrator** | `admin@gmail.com` | `Password123!` |
+| **Warga** | `budi@warga.id` (atau NIK `3201982736450001`) | `Password123!` |
 
 ---
 
@@ -41,10 +53,10 @@ Project ini disusun sebagai pemenuhan tugas akhir mata kuliah pada **Program Stu
 | :--- | :--- |
 | **Bahasa Pemrograman** | PHP `^8.3` (kompatibel PHP `8.4` / `8.5`) |
 | **Framework Backend** | Laravel `^13.17` |
-| **Komponen Reaktif** | Livewire `^4.4` (dependensi proyek) & Alpine.js `3.x` |
-| **Styling & UI** | Tailwind CSS `^4.0` (`@tailwindcss/vite`), Lucide Icons, Plus Jakarta Sans |
+| **Frontend & Interaktivitas** | Blade Partials, Alpine.js `3.x`, Livewire `^4.4` (dependensi proyek) |
+| **Styling & Ikon** | Tailwind CSS `^4.0` (`@tailwindcss/vite`), Lucide Icons, Plus Jakarta Sans |
 | **Build Tool** | Vite `^8.0` & `laravel-vite-plugin` |
-| **Database** | SQLite (default lokal & testing), MySQL / PostgreSQL (Supabase untuk produksi) |
+| **Database** | SQLite (default lokal & testing), PostgreSQL (Supabase untuk produksi) |
 | **Testing & Code Style** | Pest PHP `^5.3` & Laravel Pint `^1.27` |
 | **Deployment** | Vercel (`vercel-php@0.8.0`) & Supabase PostgreSQL |
 
@@ -53,7 +65,7 @@ Project ini disusun sebagai pemenuhan tugas akhir mata kuliah pada **Program Stu
 ## Prasyarat Perangkat Lunak
 
 Pastikan perangkat Anda telah terpasang:
-- **PHP >= 8.3** (dengan ekstensi `pdo_sqlite`, `pdo_pgsql` / `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`)
+- **PHP >= 8.3** (dengan ekstensi `pdo_sqlite`, `pdo_pgsql` / `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `gd`)
 - **Composer**
 - **Node.js >= 18** dan **npm**
 - **Git**
@@ -76,7 +88,7 @@ Pastikan perangkat Anda telah terpasang:
    ```
    Perintah ini otomatis menginstal dependensi PHP, menyalin `.env.example` ke `.env`, membuat `APP_KEY`, menjalankan migrasi database SQLite, menginstal paket Node.js, dan membuild aset Vite.
 
-3. **(Opsional) Isi data awal (Seeder):**
+3. **Isi data awal (Seeder):**
    ```bash
    php artisan db:seed
    ```
@@ -111,7 +123,7 @@ php artisan key:generate
 # 4. Jalankan migrasi & seeder database (default menggunakan SQLite)
 php artisan migrate --seed
 
-# 5. Build aset frontend Tailwind CSS v4 dengan Vite
+# 5. Build aset frontend Tailwind CSS v4 & JS dengan Vite
 npm run build
 
 # 6. Jalankan aplikasi di server lokal
@@ -124,7 +136,7 @@ php artisan serve
 
 ## Menjalankan Pengujian (Testing) & Formatter
 
-Project ini dilengkapi pengujian otomatis menggunakan **Pest PHP** (menggunakan database SQLite `:memory:` sesuai `phpunit.xml`):
+Project ini dilengkapi **25 skenario pengujian otomatis** menggunakan **Pest PHP** (menggunakan SQLite `:memory:` sesuai `phpunit.xml`) yang mencakup rute, model, seeder, autentikasi, policy otorisasi, CRUD pengaduan, manajemen petugas, profil/sandi, ekspor CSV, dan penanganan proxy HTTPS:
 
 ```bash
 # Menjalankan seluruh unit & feature test
@@ -141,13 +153,27 @@ vendor/bin/pint
 
 ## Daftar Rute Aplikasi
 
+### Rute Halaman Web
 | Method | URI | Nama Rute | Keterangan |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/` | `home` | Halaman utama (Landing Page publik) |
+| `GET` | `/` | `home` | Halaman utama (Landing Page publik & Lacak Tiket) |
 | `GET` | `/login` | `login` | Halaman masuk warga & admin |
 | `GET` | `/register` | `register` | Halaman pendaftaran warga |
 | `GET` | `/warga/dashboard` | `warga.dashboard` | Portal dashboard warga |
 | `GET` | `/admin/dashboard` | `admin.dashboard` | Control Center dashboard admin |
+
+### Endpoint API Berbasis Sesi (`/api/...`)
+| Method | URI | Akses | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/laporans` | Publik | Daftar laporan dengan filter status, kategori, & pencarian |
+| `GET` | `/api/laporans/track/{kode}` | Publik | Pelacakan status laporan berdasarkan kode tiket |
+| `POST` | `/api/auth/login`, `/register`, `/demo`, `/logout` | Publik / Sesi | Autentikasi Email/NIK, registrasi, mode demo, & logout |
+| `POST/PUT/DELETE` | `/api/laporans`, `/api/laporans/{laporan}` | Auth | Buat, edit, & hapus pengaduan (dibatasi `LaporanPolicy`) |
+| `POST` | `/api/laporans/{laporan}/respond` | Admin | Ubah status (`Pending`/`Proses`/`Selesai`/`Ditolak`), tanggapan, & bukti |
+| `POST` | `/api/laporans/{laporan}/comments` | Auth | Tambah komentar diskusi pada laporan |
+| `GET` | `/api/laporans/export` | Admin | Unduh rekap seluruh laporan dalam format CSV |
+| `POST/PATCH` | `/api/petugas`, `/api/petugas/{petugas}/toggle`, `/assign` | Admin | Kelola data petugas lapangan & penugasan laporan |
+| `POST/PUT` | `/api/profile`, `/api/profile/password` | Auth | Perbarui profil, pasfoto, & kata sandi |
 
 ---
 
@@ -158,40 +184,59 @@ Struktur direktori mengikuti standar arsitektur MVC Laravel:
 ```text
 e-report/
 ├── api/
-│   └── index.php                 # Entrypoint serverless PHP untuk deployment Vercel
+│   └── index.php                        # Entrypoint serverless PHP untuk deployment Vercel
 ├── app/
-│   ├── Http/Controllers/         # Base controller Laravel
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── AuthController.php       # Login, register, mode demo, dan logout
+│   │   │   ├── EreportPageController.php# Render halaman utama & bootstrap data SPA
+│   │   │   ├── LaporanController.php    # CRUD laporan, tracking publik, respon admin, CSV
+│   │   │   ├── PetugasController.php    # Manajemen petugas lapangan & penugasan
+│   │   │   └── ProfileController.php    # Pembaruan profil & ganti kata sandi
+│   │   └── Requests/                    # FormRequest validasi input & upload gambar
 │   ├── Models/
-│   │   ├── Laporan.php           # Model data pengaduan & relasi ke pelapor
-│   │   └── User.php              # Model pengguna (warga & admin)
-│   └── Providers/
-│       └── AppServiceProvider.php
-├── bootstrap/                    # Bootstrap aplikasi & konfigurasi path serverless
-├── config/                       # File konfigurasi aplikasi Laravel
+│   │   ├── Laporan.php                  # Model data pengaduan, kode unik, & relasi pelapor
+│   │   ├── Petugas.php                  # Model petugas lapangan & sinkronisasi tugas aktif
+│   │   └── User.php                     # Model pengguna (warga & admin)
+│   ├── Policies/
+│   │   └── LaporanPolicy.php            # Kebijakan otorisasi update, delete, & respon laporan
+│   ├── Providers/
+│   │   └── AppServiceProvider.php       # HTTPS URL forcing & rate limiter login
+│   └── Support/
+│       └── ImageUploadHelper.php        # Kompresi & konversi upload gambar ke Data URI
+├── bootstrap/                           # Bootstrap aplikasi, trustProxies, & path serverless
+├── config/                              # File konfigurasi aplikasi Laravel
 ├── database/
-│   ├── factories/                # Factory data dummy (UserFactory, LaporanFactory)
-│   ├── migrations/               # Skema tabel users, cache, jobs, dan laporans
-│   └── seeders/                  # Seeder akun admin, warga, dan data laporan
-├── E-Report-View/                # Kumpulan prototipe halaman HTML statis & aset
+│   ├── factories/                       # Factory data dummy (User, Laporan, Petugas)
+│   ├── migrations/                      # Skema tabel users, laporans, petugas, cache, jobs
+│   └── seeders/                         # Seeder akun admin, warga, petugas, & 20 laporan
+├── E-Report-View/                       # Arsip prototipe halaman HTML statis awal
 ├── public/
-│   ├── build/                    # Hasil kompilasi aset Vite (CSS & JS)
-│   ├── images/                   # Gambar ilustrasi Hero Section
-│   ├── favicon.svg               # Ikon tab browser
-│   └── index.php                 # Front controller standar Laravel
+│   ├── build/                           # Hasil kompilasi aset Vite (di-generate saat build)
+│   ├── images/                          # Gambar ilustrasi Hero Section
+│   ├── favicon.svg                      # Ikon tab browser
+│   └── index.php                        # Front controller standar Laravel
 ├── resources/
-│   ├── css/app.css               # Konfigurasi Tailwind CSS v4 (@theme & utilitas custom)
-│   ├── js/app.js                 # Entrypoint JavaScript Vite
-│   └── views/welcome.blade.php   # Antarmuka utama SPA E-Report (Alpine.js + Tailwind)
+│   ├── css/app.css                      # Konfigurasi Tailwind CSS v4 (@theme & utilitas)
+│   ├── js/
+│   │   ├── app.js                       # Entrypoint JavaScript Vite
+│   │   └── ereport-app.js               # State & controller Alpine.js terintegrasi API
+│   └── views/
+│       ├── ereport/partials/            # 13 komponen Blade modular (header, sidebar, landing, dll.)
+│       └── welcome.blade.php            # Shell utama aplikasi E-Report
 ├── routes/
-│   ├── console.php               # Perintah Artisan console
-│   └── web.php                   # Definisi rute web aplikasi
+│   ├── console.php                      # Perintah Artisan console
+│   └── web.php                          # Definisi rute halaman web & endpoint API sesi
 ├── tests/
-│   ├── Feature/                  # Pengujian fitur HTTP, rute, seeder, dan relasi model
-│   └── Unit/                     # Pengujian unit dasar
-├── .env.example                  # Template konfigurasi environment
-├── composer.json                 # Dependensi & skrip Composer
-├── package.json                  # Dependensi & skrip npm/Vite
-├── phpunit.xml                   # Konfigurasi environment pengujian Pest/PHPUnit
-├── vercel.json                   # Konfigurasi routing & runtime Vercel
-└── vite.config.js                # Konfigurasi Vite & Laravel font plugin
+│   ├── Feature/
+│   │   ├── EreportApplicationTest.php   # Pengujian rute utama, model, & database seeder
+│   │   ├── EreportWorkflowTest.php      # Pengujian end-to-end auth, policy, CRUD, petugas, & HTTPS
+│   │   └── ExampleTest.php              # Pengujian respons dasar aplikasi
+│   └── Unit/                            # Pengujian unit dasar
+├── .env.example                         # Template konfigurasi environment
+├── composer.json                        # Dependensi & skrip Composer
+├── package.json                         # Dependensi & skrip npm/Vite
+├── phpunit.xml                          # Konfigurasi environment pengujian Pest/PHPUnit
+├── vercel.json                          # Konfigurasi buildCommand, routing, & runtime Vercel
+└── vite.config.js                       # Konfigurasi Vite, Tailwind v4, & font Plus Jakarta Sans
 ```
