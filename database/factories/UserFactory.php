@@ -12,13 +12,19 @@ class UserFactory extends Factory
 
     public function definition(): array
     {
+        $kelurahan = fake()->randomElement(['Sukamaju', 'Sukaraja', 'Cempaka']);
+        $rtRw = sprintf('RT %02d / RW %02d', fake()->numberBetween(1, 8), fake()->numberBetween(1, 5));
+
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
+            'nik' => fake()->unique()->numerify('3201############'),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('Password123!'),
             'no_whatsapp' => '081234567890',
-            'alamat' => fake()->address(),
+            'kelurahan' => $kelurahan,
+            'rt_rw' => $rtRw,
+            'alamat' => "{$rtRw} Kelurahan {$kelurahan}",
             'role' => 'warga',
             'remember_token' => Str::random(10),
         ];
@@ -26,7 +32,13 @@ class UserFactory extends Factory
 
     public function admin(): static
     {
-        return $this->state(fn () => ['role' => 'admin']);
+        return $this->state(fn () => [
+            'role' => 'admin',
+            'nik' => null,
+            'kelurahan' => 'Sukamaju',
+            'rt_rw' => 'Kantor Wilayah',
+            'alamat' => 'Kantor Pelayanan E-Report Terpadu',
+        ]);
     }
 
     public function unverified(): static

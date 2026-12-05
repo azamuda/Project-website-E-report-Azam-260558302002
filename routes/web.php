@@ -1,33 +1,40 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\EreportPageController;
+use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\PetugasController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome', [
-    'initialPage' => 'landing',
-    'initialLoggedIn' => false,
-    'initialRole' => 'warga',
-]))->name('home');
+Route::get('/', [EreportPageController::class, 'home'])->name('home');
+Route::get('/login', [EreportPageController::class, 'login'])->name('login');
+Route::get('/register', [EreportPageController::class, 'register'])->name('register');
+Route::get('/warga/dashboard', [EreportPageController::class, 'wargaDashboard'])->name('warga.dashboard');
+Route::get('/admin/dashboard', [EreportPageController::class, 'adminDashboard'])->name('admin.dashboard');
 
-Route::get('/login', fn () => view('welcome', [
-    'initialPage' => 'login',
-    'initialLoggedIn' => false,
-    'initialRole' => 'warga',
-]))->name('login');
+Route::prefix('api')->group(function (): void {
+    Route::get('/laporans', [LaporanController::class, 'index'])->name('laporans.index');
+    Route::get('/laporans/track/{kode}', [LaporanController::class, 'track'])->name('laporans.track');
 
-Route::get('/register', fn () => view('welcome', [
-    'initialPage' => 'register',
-    'initialLoggedIn' => false,
-    'initialRole' => 'warga',
-]))->name('register');
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('auth.login');
+    Route::post('/auth/register', [AuthController::class, 'register'])->name('auth.register');
+    Route::post('/auth/demo', [AuthController::class, 'demo'])->name('auth.demo');
+    Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
-Route::get('/warga/dashboard', fn () => view('welcome', [
-    'initialPage' => 'warga-dashboard',
-    'initialLoggedIn' => true,
-    'initialRole' => 'warga',
-]))->name('warga.dashboard');
+    Route::middleware('auth')->group(function (): void {
+        Route::get('/laporans/export', [LaporanController::class, 'export'])->name('laporans.export');
+        Route::post('/laporans', [LaporanController::class, 'store'])->name('laporans.store');
+        Route::match(['put', 'post'], '/laporans/{laporan}', [LaporanController::class, 'update'])->name('laporans.update');
+        Route::delete('/laporans/{laporan}', [LaporanController::class, 'destroy'])->name('laporans.destroy');
+        Route::post('/laporans/{laporan}/respond', [LaporanController::class, 'respond'])->name('laporans.respond');
+        Route::post('/laporans/{laporan}/comments', [LaporanController::class, 'comment'])->name('laporans.comments');
 
-Route::get('/admin/dashboard', fn () => view('welcome', [
-    'initialPage' => 'admin-dashboard',
-    'initialLoggedIn' => true,
-    'initialRole' => 'admin',
-]))->name('admin.dashboard');
+        Route::post('/petugas', [PetugasController::class, 'store'])->name('petugas.store');
+        Route::patch('/petugas/{petugas}/toggle', [PetugasController::class, 'toggle'])->name('petugas.toggle');
+        Route::post('/petugas/{petugas}/assign', [PetugasController::class, 'assign'])->name('petugas.assign');
+
+        Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    });
+});
