@@ -32,7 +32,7 @@ Project ini disusun sebagai pemenuhan tugas akhir mata kuliah pada **Program Stu
 
 ### 4. Skema Database, Policy & Keamanan
 - Relasi Eloquent `User` (`hasMany`) ↔ `Laporan` (`belongsTo`), serta tabel `petugas` untuk manajemen tim lapangan.
-- Proteksi sesi Laravel + CSRF token rotation, validasi `FormRequest` di setiap endpoint, `LaporanPolicy` untuk kontrol kepemilikan/status, serta konfigurasi reverse-proxy HTTPS (`trustProxies` + `URL::forceScheme('https')`) untuk Vercel.
+- Proteksi sesi Laravel + CSRF token rotation & recovery (`GET /api/auth/csrf`), validasi `FormRequest` di setiap endpoint, `LaporanPolicy` untuk kontrol kepemilikan/status/komentar, serta konfigurasi reverse-proxy HTTPS (`trustProxies` + `URL::forceScheme('https')`) dan normalisasi prefix `/api` CGI untuk Vercel.
 
 ---
 
@@ -121,7 +121,7 @@ cp .env.example .env
 php artisan key:generate
 
 # 4. Jalankan migrasi & seeder database (default menggunakan SQLite)
-php artisan migrate --seed
+php artisan migrate --force --seed
 
 # 5. Build aset frontend Tailwind CSS v4 & JS dengan Vite
 npm run build
@@ -136,7 +136,7 @@ php artisan serve
 
 ## Menjalankan Pengujian (Testing) & Formatter
 
-Project ini dilengkapi **25 skenario pengujian otomatis** menggunakan **Pest PHP** (menggunakan SQLite `:memory:` sesuai `phpunit.xml`) yang mencakup rute, model, seeder, autentikasi, policy otorisasi, CRUD pengaduan, manajemen petugas, profil/sandi, ekspor CSV, dan penanganan proxy HTTPS:
+Project ini dilengkapi **32 skenario pengujian otomatis (133 assertions)** menggunakan **Pest PHP** (menggunakan SQLite `:memory:` sesuai `phpunit.xml`) yang mencakup rute, model, seeder, autentikasi, CSRF refresh, validasi email case-insensitive, policy otorisasi & komentar, CRUD pengaduan, manajemen petugas, profil/sandi, ekspor CSV, normalisasi CGI Vercel `/api`, pemrosesan gambar GD PHP 8.5, dan penanganan proxy HTTPS:
 
 ```bash
 # Menjalankan seluruh unit & feature test
@@ -167,10 +167,11 @@ vendor/bin/pint
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/laporans` | Publik | Daftar laporan dengan filter status, kategori, & pencarian |
 | `GET` | `/api/laporans/track/{kode}` | Publik | Pelacakan status laporan berdasarkan kode tiket |
+| `GET` | `/api/auth/csrf` | Publik | Mengambil / menyegarkan token CSRF sesi aktif |
 | `POST` | `/api/auth/login`, `/register`, `/demo`, `/logout` | Publik / Sesi | Autentikasi Email/NIK, registrasi, mode demo, & logout |
 | `POST/PUT/DELETE` | `/api/laporans`, `/api/laporans/{laporan}` | Auth | Buat, edit, & hapus pengaduan (dibatasi `LaporanPolicy`) |
 | `POST` | `/api/laporans/{laporan}/respond` | Admin | Ubah status (`Pending`/`Proses`/`Selesai`/`Ditolak`), tanggapan, & bukti |
-| `POST` | `/api/laporans/{laporan}/comments` | Auth | Tambah komentar diskusi pada laporan |
+| `POST` | `/api/laporans/{laporan}/comments` | Auth (Pelapor / Admin) | Tambah komentar diskusi pada laporan |
 | `GET` | `/api/laporans/export` | Admin | Unduh rekap seluruh laporan dalam format CSV |
 | `POST/PATCH` | `/api/petugas`, `/api/petugas/{petugas}/toggle`, `/assign` | Admin | Kelola data petugas lapangan & penugasan laporan |
 | `POST/PUT` | `/api/profile`, `/api/profile/password` | Auth | Perbarui profil, pasfoto, & kata sandi |
@@ -188,7 +189,7 @@ e-report/
 ├── app/
 │   ├── Http/
 │   │   ├── Controllers/
-│   │   │   ├── AuthController.php       # Login, register, mode demo, dan logout
+│   │   │   ├── AuthController.php       # Login, register, mode demo, CSRF, dan logout
 │   │   │   ├── EreportPageController.php# Render halaman utama & bootstrap data SPA
 │   │   │   ├── LaporanController.php    # CRUD laporan, tracking publik, respon admin, CSV
 │   │   │   ├── PetugasController.php    # Manajemen petugas lapangan & penugasan
@@ -199,7 +200,7 @@ e-report/
 │   │   ├── Petugas.php                  # Model petugas lapangan & sinkronisasi tugas aktif
 │   │   └── User.php                     # Model pengguna (warga & admin)
 │   ├── Policies/
-│   │   └── LaporanPolicy.php            # Kebijakan otorisasi update, delete, & respon laporan
+│   │   └── LaporanPolicy.php            # Kebijakan otorisasi update, delete, respon, & komentar laporan
 │   ├── Providers/
 │   │   └── AppServiceProvider.php       # HTTPS URL forcing & rate limiter login
 │   └── Support/
@@ -222,7 +223,7 @@ e-report/
 │   │   ├── app.js                       # Entrypoint JavaScript Vite
 │   │   └── ereport-app.js               # State & controller Alpine.js terintegrasi API
 │   └── views/
-│       ├── ereport/partials/            # 13 komponen Blade modular (header, sidebar, landing, dll.)
+│       ├── ereport/partials/            # 16 komponen Blade modular (header, sidebar, landing, dll.)
 │       └── welcome.blade.php            # Shell utama aplikasi E-Report
 ├── routes/
 │   ├── console.php                      # Perintah Artisan console
