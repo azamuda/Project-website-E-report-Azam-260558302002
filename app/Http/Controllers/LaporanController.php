@@ -40,8 +40,12 @@ class LaporanController extends Controller
             });
         }
 
+        $user = $request->user();
+
         $reports = $query->get()
-            ->map(fn (Laporan $laporan): array => $laporan->toFrontendArray())
+            ->map(fn (Laporan $laporan): array => $laporan->toFrontendArray(
+                publicOnly: $user === null || (! $user->isAdmin() && $laporan->pelapor_id !== $user->id)
+            ))
             ->values()
             ->all();
 
@@ -110,12 +114,16 @@ class LaporanController extends Controller
             $foto = ImageUploadHelper::toDataUri($request->file('foto'));
         }
 
+        $isAdmin = $request->user()?->isAdmin() ?? false;
+
         $history[] = [
-            'id' => (int) (microtime(true) * 1000),
+            'id' => $this->nextEntryId($history),
             'type' => 'status',
             'timestamp' => $this->wibTimestamp(),
-            'title' => 'Pengaduan diperbarui warga',
-            'description' => 'Pelapor memperbarui rincian pengaduan sebelum diverifikasi.',
+            'title' => $isAdmin ? 'Pengaduan diperbarui administrator' : 'Pengaduan diperbarui warga',
+            'description' => $isAdmin
+                ? 'Administrator memperbarui rincian pengaduan.'
+                : 'Pelapor memperbarui rincian pengaduan sebelum diverifikasi.',
         ];
 
         $laporan->update([
@@ -157,9 +165,16 @@ class LaporanController extends Controller
         $statusChanged = $laporan->status !== $newStatus;
         $tanggapan = array_key_exists('tanggapan', $validated) ? trim((string) $validated['tanggapan']) : (string) $laporan->tanggapan;
         $tanggapanChanged = $tanggapan !== '' && $tanggapan !== (string) $laporan->tanggapan;
-        $responder = array_key_exists('petugas_responder', $validated) && filled($validated['petugas_responder'])
-            ? trim((string) $validated['petugas_responder'])
-            : ($laporan->petugas_responder ?: 'Petugas Admin Wilayah');
+
+        if (array_key_exists('petugas_responder', $validated)) {
+            $responder = filled($validated['petugas_responder'])
+                ? trim((string) $validated['petugas_responder'])
+                : 'Petugas Admin Wilayah';
+        } else {
+            $responder = $laporan->petugas_responder ?: 'Petugas Admin Wilayah';
+        }
+
+        $responderChanged = $responder !== (string) ($laporan->petugas_responder ?? '');
 
         $fotoSelesai = $laporan->foto_selesai;
         if ($request->boolean('remove_foto_selesai')) {
@@ -175,7 +190,7 @@ class LaporanController extends Controller
         if ($statusChanged) {
             $statusTitle = ucfirst($newStatus);
             $history[] = [
-                'id' => (int) (microtime(true) * 1000),
+                'id' => $this->nextEntryId($history),
                 'type' => 'status',
                 'timestamp' => $this->wibTimestamp(),
                 'title' => "Status: {$statusTitle}",
@@ -183,9 +198,19 @@ class LaporanController extends Controller
             ];
         }
 
+        if ($responderChanged && $responder !== 'Petugas Admin Wilayah') {
+            $history[] = [
+                'id' => $this->nextEntryId($history),
+                'type' => 'status',
+                'timestamp' => $this->wibTimestamp(),
+                'title' => "Penugasan Petugas: {$responder}",
+                'description' => "Laporan ditugaskan kepada {$responder}.",
+            ];
+        }
+
         if ($tanggapanChanged) {
             $history[] = [
-                'id' => (int) (microtime(true) * 1000) + 1,
+                'id' => $this->nextEntryId($history),
                 'type' => 'status',
                 'timestamp' => $this->wibTimestamp(),
                 'title' => 'Tanggapan Resmi Petugas',
@@ -195,7 +220,7 @@ class LaporanController extends Controller
 
         if ($photoUploaded) {
             $history[] = [
-                'id' => (int) (microtime(true) * 1000) + 2,
+                'id' => $this->nextEntryId($history),
                 'type' => 'status',
                 'timestamp' => $this->wibTimestamp(),
                 'title' => 'Bukti penanganan diunggah',
@@ -223,6 +248,8 @@ class LaporanController extends Controller
 
     public function comment(Request $request, Laporan $laporan): JsonResponse
     {
+        Gate::authorize('comment', $laporan);
+
         $validated = $request->validate([
             'message' => ['required', 'string', 'min:1', 'max:500'],
         ]);
@@ -234,7 +261,7 @@ class LaporanController extends Controller
 
         $comments = $laporan->comments ?? [];
         $comments[] = [
-            'id' => (int) (microtime(true) * 1000),
+            'id' => $this->nextEntryId($comments),
             'author' => $author,
             'role' => $user->role,
             'timestamp' => $timestamp,
@@ -243,7 +270,7 @@ class LaporanController extends Controller
 
         $history = $laporan->history ?? [];
         $history[] = [
-            'id' => (int) (microtime(true) * 1000) + 1,
+            'id' => $this->nextEntryId($history),
             'type' => 'comment',
             'timestamp' => $timestamp,
             'title' => $user->isAdmin() ? 'Catatan dari Administrator' : "Pembaruan dari {$author}",
@@ -309,11 +336,25 @@ class LaporanController extends Controller
     {
         $text = (string) ($value ?? '');
 
-        if ($text !== '' && preg_match('/^[=+\-@]/', $text) === 1) {
+        if ($text !== '' && preg_match('/^[=+\-@\t\r]/', $text) === 1) {
             return "'".$text;
         }
 
         return $text;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $entries
+     */
+    private function nextEntryId(array $entries): int
+    {
+        $maxId = 0;
+
+        foreach ($entries as $entry) {
+            $maxId = max($maxId, (int) ($entry['id'] ?? 0));
+        }
+
+        return max((int) (microtime(true) * 1000), $maxId + 1);
     }
 
     private function wibTimestamp(): string

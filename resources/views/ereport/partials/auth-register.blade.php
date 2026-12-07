@@ -33,7 +33,8 @@
                 <div class="relative">
                     <input id="reg-password" :type="showPasswordRegister ? 'text' : 'password'" x-model="registration.password" required minlength="8" class="form-input pr-11" placeholder="Minimal 8 karakter">
                     <button type="button" @click="showPasswordRegister = !showPasswordRegister" class="absolute right-3 top-2.5 p-1 text-slate-400 hover:text-slate-600" aria-label="Tampilkan sandi">
-                        <i :data-lucide="showPasswordRegister ? 'eye-off' : 'eye'" class="w-4 h-4"></i>
+                        <span x-show="!showPasswordRegister"><i data-lucide="eye" class="w-4 h-4"></i></span>
+                        <span x-show="showPasswordRegister" x-cloak><i data-lucide="eye-off" class="w-4 h-4"></i></span>
                     </button>
                 </div>
             </div>

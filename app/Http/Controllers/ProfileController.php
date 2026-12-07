@@ -36,7 +36,9 @@ class ProfileController extends Controller
                 ->latest('tanggal')
                 ->latest('id')
                 ->get()
-                ->map(fn (Laporan $laporan): array => $laporan->toFrontendArray())
+                ->map(fn (Laporan $laporan): array => $laporan->toFrontendArray(
+                    publicOnly: ! $user->isAdmin() && $laporan->pelapor_id !== $user->id
+                ))
                 ->values()
                 ->all(),
         ]);

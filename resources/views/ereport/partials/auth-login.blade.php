@@ -36,7 +36,8 @@
                             @click="showPasswordLogin = !showPasswordLogin"
                             class="absolute right-3 top-2.5 p-1 text-slate-400 hover:text-slate-600"
                             aria-label="Tampilkan atau sembunyikan kata sandi">
-                        <i :data-lucide="showPasswordLogin ? 'eye-off' : 'eye'" class="w-4 h-4"></i>
+                        <span x-show="!showPasswordLogin"><i data-lucide="eye" class="w-4 h-4"></i></span>
+                        <span x-show="showPasswordLogin" x-cloak><i data-lucide="eye-off" class="w-4 h-4"></i></span>
                     </button>
                 </div>
             </div>

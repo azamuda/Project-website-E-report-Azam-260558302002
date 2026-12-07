@@ -5,7 +5,7 @@
             <div x-show="!(profileAvatarPreview || currentUser.avatar)" class="w-16 h-16 bg-gradient-to-tr from-emerald-600 to-teal-700 rounded-2xl flex items-center justify-center font-black text-2xl" x-text="currentUser.initial"></div>
             <div>
                 <h1 class="text-xl font-black" x-text="currentUser.nama"></h1>
-                <p class="text-xs text-emerald-300/80 font-mono" x-text="role === 'admin' ? ('ADM-001 • ' + currentUser.email) : ('NIK: ' + (currentUser.nik || '-'))"></p>
+                <p class="text-xs text-emerald-300/80 font-mono" x-text="role === 'admin' ? ((currentUser.rtRw || 'ADM-001') + ' • ' + currentUser.email) : ('NIK: ' + (currentUser.nik || '-'))"></p>
             </div>
         </div>
 
@@ -67,7 +67,7 @@
                     </div>
                     <div class="sm:col-span-2">
                         <label class="form-label">Pasfoto Profil (Maks 2MB)</label>
-                        <input type="file" accept="image/jpeg,image/png,image/webp" @change="handleProfilePhoto($event)" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-brand-50 file:text-brand-700">
+                        <input type="file" x-ref="profileAvatarInput" accept="image/jpeg,image/png,image/webp" @change="handleProfilePhoto($event)" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-brand-50 file:text-brand-700">
                     </div>
                     <button type="submit" :disabled="isSubmitting" class="sm:col-span-2 bg-brand-600 hover:bg-brand-700 text-white py-3 rounded-xl text-xs font-bold disabled:opacity-60">
                         <span x-text="isSubmitting ? 'Menyimpan...' : 'Simpan Profil'"></span>

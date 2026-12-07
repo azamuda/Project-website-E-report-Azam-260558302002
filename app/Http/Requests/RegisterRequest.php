@@ -11,6 +11,25 @@ class RegisterRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $merged = [];
+
+        if ($this->has('email')) {
+            $merged['email'] = mb_strtolower(trim((string) $this->input('email')));
+        }
+
+        foreach (['nik', 'nama', 'phone', 'kelurahan', 'rt_rw'] as $field) {
+            if ($this->has($field)) {
+                $merged[$field] = trim((string) $this->input($field));
+            }
+        }
+
+        if ($merged !== []) {
+            $this->merge($merged);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */

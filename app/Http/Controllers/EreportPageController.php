@@ -43,8 +43,10 @@ class EreportPageController extends Controller
         if ($authenticated) {
             $role = $authUser->isAdmin() ? 'admin' : 'warga';
             $loggedIn = true;
-            if ($initialPage === 'login' || $initialPage === 'register') {
-                $initialPage = $authUser->isAdmin() ? 'admin-dashboard' : 'warga-dashboard';
+            if ($authUser->isAdmin() && in_array($initialPage, ['login', 'register', 'warga-dashboard'], true)) {
+                $initialPage = 'admin-dashboard';
+            } elseif (! $authUser->isAdmin() && in_array($initialPage, ['login', 'register', 'admin-dashboard'], true)) {
+                $initialPage = 'warga-dashboard';
             }
         } else {
             $role = $initialRole;
@@ -57,7 +59,13 @@ class EreportPageController extends Controller
                 ->latest('tanggal')
                 ->latest('id')
                 ->get()
-                ->map(fn (Laporan $laporan): array => $laporan->toFrontendArray())
+                ->map(function (Laporan $laporan) use ($authenticated, $authUser, $initialLoggedIn): array {
+                    $publicOnly = $authenticated
+                        ? (! $authUser->isAdmin() && $laporan->pelapor_id !== $authUser->id)
+                        : ! $initialLoggedIn;
+
+                    return $laporan->toFrontendArray(publicOnly: $publicOnly);
+                })
                 ->values()
                 ->all()
             : [];

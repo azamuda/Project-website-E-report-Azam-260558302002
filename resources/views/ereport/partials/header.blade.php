@@ -82,7 +82,8 @@
             </template>
 
             <button type="button" @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition" aria-label="Menu navigasi">
-                <i :data-lucide="mobileMenuOpen ? 'x' : 'menu'" class="w-5 h-5"></i>
+                <span x-show="!mobileMenuOpen"><i data-lucide="menu" class="w-5 h-5"></i></span>
+                <span x-show="mobileMenuOpen" x-cloak><i data-lucide="x" class="w-5 h-5"></i></span>
             </button>
         </div>
     </div>

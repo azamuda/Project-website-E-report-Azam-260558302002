@@ -3,7 +3,9 @@
 use App\Models\Laporan;
 use App\Models\Petugas;
 use App\Models\User;
+use App\Support\ImageUploadHelper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 
@@ -293,4 +295,117 @@ it('generates https asset urls when served behind an https reverse proxy', funct
 
     $response->assertSuccessful()
         ->assertDontSee('http://e-report.zamore.my.id/build/', false);
+});
+
+it('preserves the /api prefix when vercel normalizes CGI server variables', function (): void {
+    $server = [
+        'SCRIPT_FILENAME' => base_path('public/index.php'),
+        'SCRIPT_NAME' => '/index.php',
+        'PHP_SELF' => '/index.php',
+        'REQUEST_URI' => '/api/auth/login',
+        'REQUEST_METHOD' => 'POST',
+    ];
+
+    $request = Request::create('/api/auth/login', 'POST', [], [], [], $server);
+
+    expect($request->path())->toBe('api/auth/login')
+        ->and($request->getPathInfo())->toBe('/api/auth/login');
+
+    $entrypoint = file_get_contents(base_path('api/index.php'));
+    expect($entrypoint)->toContain("\$_SERVER['SCRIPT_NAME'] = '/index.php';")
+        ->and($entrypoint)->toContain("\$_SERVER['PHP_SELF'] = '/index.php';")
+        ->and($entrypoint)->toContain("unset(\$_SERVER['ORIG_SCRIPT_NAME']);");
+});
+
+it('returns a fresh csrf token from /api/auth/csrf', function (): void {
+    $this->getJson(route('auth.csrf'))
+        ->assertSuccessful()
+        ->assertJsonStructure(['csrfToken']);
+});
+
+it('rejects mixed-case duplicate email on citizen registration and petugas creation with 422', function (): void {
+    User::factory()->create([
+        'email' => 'budi@warga.id',
+        'nik' => '3201982736450001',
+    ]);
+
+    $this->postJson(route('auth.register'), [
+        'nik' => '3201982736459999',
+        'nama' => 'Budi Duplikat',
+        'email' => 'Budi@Warga.ID',
+        'phone' => '081234567890',
+        'password' => 'SecretPass123!',
+        'password_confirmation' => 'SecretPass123!',
+        'kelurahan' => 'Sukamaju',
+        'rt_rw' => 'RT 03 / RW 04',
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors(['email']);
+
+    $admin = User::factory()->admin()->create();
+    Petugas::factory()->create(['email' => 'rizky@ereport.id']);
+
+    $this->actingAs($admin)->postJson(route('petugas.store'), [
+        'nama' => 'Rizky Duplikat',
+        'email' => 'RIZKY@EREPORT.ID',
+        'bidang' => 'Infrastruktur',
+        'status' => 'Aktif',
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors(['email']);
+});
+
+it('enforces role-matched dashboard initialPage for authenticated users', function (): void {
+    $warga = User::factory()->create();
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($warga)->get(route('admin.dashboard'))
+        ->assertSuccessful()
+        ->assertViewHas('initialPage', 'warga-dashboard');
+
+    $this->actingAs($admin)->get(route('warga.dashboard'))
+        ->assertSuccessful()
+        ->assertViewHas('initialPage', 'admin-dashboard');
+});
+
+it('hides private comments and pelaporId on public GET /api/laporans and forbids commenting on other citizens reports', function (): void {
+    $owner = User::factory()->create(['name' => 'Pemilik Laporan']);
+    $otherWarga = User::factory()->create(['name' => 'Warga Lain']);
+    $laporan = Laporan::factory()->for($owner, 'pelapor')->create([
+        'comments' => [
+            ['id' => 1, 'author' => 'Pemilik Laporan', 'role' => 'warga', 'timestamp' => '01 Des 2026, 10:00 WIB', 'message' => 'Pesan internal pelapor'],
+        ],
+    ]);
+
+    $this->getJson(route('laporans.index'))
+        ->assertSuccessful()
+        ->assertJsonPath('reports.0.pelaporId', null)
+        ->assertJsonPath('reports.0.comments', []);
+
+    $this->actingAs($otherWarga)->postJson(route('laporans.comments', $laporan), [
+        'message' => 'Komentar tidak sah',
+    ])->assertForbidden();
+});
+
+it('allows admin to reset petugas_responder to default and syncs officer active task count', function (): void {
+    $admin = User::factory()->admin()->create();
+    $warga = User::factory()->create();
+    $petugas = Petugas::factory()->create(['nama' => 'Rizky Pratama', 'tugas_aktif' => 1]);
+    $laporan = Laporan::factory()->for($warga, 'pelapor')->proses()->create([
+        'petugas_responder' => 'Rizky Pratama',
+    ]);
+
+    $this->actingAs($admin)->postJson(route('laporans.respond', $laporan), [
+        'status' => 'proses',
+        'tanggapan' => 'Dialihkan ke posko pusat.',
+        'petugas_responder' => '',
+    ])->assertSuccessful()
+        ->assertJsonPath('report.petugasResponder', 'Petugas Admin Wilayah');
+
+    expect($petugas->fresh()->tugas_aktif)->toBe(0);
+});
+
+it('converts uploaded PNG image to JPEG data URI without PHP deprecation warnings', function (): void {
+    $png = UploadedFile::fake()->image('bukti.png', 1600, 900);
+    $dataUri = ImageUploadHelper::toDataUri($png, 800);
+
+    expect($dataUri)->toStartWith('data:image/jpeg;base64,');
 });

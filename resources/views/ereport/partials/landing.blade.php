@@ -24,9 +24,19 @@
 
                 <!-- CTA BUTTONS -->
                 <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-                    <button type="button" @click="isLoggedIn ? openNewReportForm() : navigate('register')"
+                    <button type="button"
+                            x-show="!(isLoggedIn && role === 'admin')"
+                            @click="isLoggedIn ? openNewReportForm() : navigate('register')"
                             class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-7 py-4 rounded-2xl font-black text-sm shadow-xl shadow-emerald-600/25 hover:shadow-2xl hover:scale-[1.02] transition duration-200 flex items-center justify-center space-x-2">
                         <span>Buat Pengaduan Sekarang</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
+                    </button>
+                    <button type="button"
+                            x-show="isLoggedIn && role === 'admin'"
+                            x-cloak
+                            @click="navigate('admin-pengaduan')"
+                            class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-7 py-4 rounded-2xl font-black text-sm shadow-xl shadow-emerald-600/25 hover:shadow-2xl hover:scale-[1.02] transition duration-200 flex items-center justify-center space-x-2">
+                        <span>Kelola Pengaduan Masuk</span>
                         <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
                     </button>
                     <a href="#laporan-publik"

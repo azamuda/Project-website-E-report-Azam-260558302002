@@ -12,6 +12,27 @@ class StorePetugasRequest extends FormRequest
         return $this->user()?->isAdmin() ?? false;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $merged = [];
+
+        if ($this->has('email')) {
+            $merged['email'] = filled($this->input('email'))
+                ? mb_strtolower(trim((string) $this->input('email')))
+                : null;
+        }
+
+        foreach (['nama', 'bidang'] as $field) {
+            if ($this->has($field)) {
+                $merged[$field] = trim((string) $this->input($field));
+            }
+        }
+
+        if ($merged !== []) {
+            $this->merge($merged);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */

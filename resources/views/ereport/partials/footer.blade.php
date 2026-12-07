@@ -13,7 +13,8 @@
         <div class="flex flex-wrap items-center justify-start md:justify-center gap-5 font-semibold text-slate-600">
             <a href="#statistik" @click="navigate('landing')" class="hover:text-emerald-700 transition">Statistik</a>
             <a href="#laporan-publik" @click="navigate('landing')" class="hover:text-emerald-700 transition">Lacak Tiket</a>
-            <button type="button" @click="navigate('login')" class="hover:text-emerald-700 transition">Portal Masuk</button>
+            <button type="button" x-show="!isLoggedIn" @click="navigate('login')" class="hover:text-emerald-700 transition">Portal Masuk</button>
+            <button type="button" x-show="isLoggedIn" x-cloak @click="navigate(role === 'admin' ? 'admin-dashboard' : 'warga-dashboard')" class="hover:text-emerald-700 transition">Dashboard</button>
             <button type="button" @click="showHelpModal = true" class="hover:text-emerald-700 transition">Panduan</button>
         </div>
 

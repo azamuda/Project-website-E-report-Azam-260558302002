@@ -71,9 +71,14 @@ class PetugasController extends Controller
 
         $history = $laporan->history ?? [];
         $newStatus = $laporan->status === 'pending' ? 'proses' : $laporan->status;
+        $maxId = 0;
+
+        foreach ($history as $entry) {
+            $maxId = max($maxId, (int) ($entry['id'] ?? 0));
+        }
 
         $history[] = [
-            'id' => (int) (microtime(true) * 1000),
+            'id' => max((int) (microtime(true) * 1000), $maxId + 1),
             'type' => 'status',
             'timestamp' => now()->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB',
             'title' => "Penugasan Petugas: {$petugas->nama}",

@@ -17,6 +17,7 @@ Route::prefix('api')->group(function (): void {
     Route::get('/laporans', [LaporanController::class, 'index'])->name('laporans.index');
     Route::get('/laporans/track/{kode}', [LaporanController::class, 'track'])->name('laporans.track');
 
+    Route::get('/auth/csrf', [AuthController::class, 'csrf'])->name('auth.csrf');
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('auth.login');
     Route::post('/auth/register', [AuthController::class, 'register'])->name('auth.register');
     Route::post('/auth/demo', [AuthController::class, 'demo'])->name('auth.demo');

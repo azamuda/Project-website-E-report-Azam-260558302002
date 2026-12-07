@@ -111,6 +111,13 @@ class AuthController extends Controller
         return response()->json($this->authPayload($user, "Berhasil masuk ke Mode {$label}."));
     }
 
+    public function csrf(): JsonResponse
+    {
+        return response()->json([
+            'csrfToken' => csrf_token(),
+        ]);
+    }
+
     public function logout(Request $request): JsonResponse
     {
         Auth::logout();
@@ -139,7 +146,9 @@ class AuthController extends Controller
                 ->latest('tanggal')
                 ->latest('id')
                 ->get()
-                ->map(fn (Laporan $laporan): array => $laporan->toFrontendArray())
+                ->map(fn (Laporan $laporan): array => $laporan->toFrontendArray(
+                    publicOnly: ! $user->isAdmin() && $laporan->pelapor_id !== $user->id
+                ))
                 ->values()
                 ->all(),
             'officers' => Petugas::query()

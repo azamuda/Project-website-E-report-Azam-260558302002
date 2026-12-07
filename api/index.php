@@ -47,5 +47,11 @@ foreach ($envOverrides as $key => $val) {
     $_SERVER[$key] = $val;
 }
 
+// Normalisasi variabel CGI agar Symfony/Laravel tidak memotong prefix "/api" dari REQUEST_URI
+$_SERVER['SCRIPT_FILENAME'] = __DIR__.'/../public/index.php';
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
+unset($_SERVER['ORIG_SCRIPT_NAME']);
+
 // Jalankan aplikasi Laravel via public/index.php
 require __DIR__.'/../public/index.php';

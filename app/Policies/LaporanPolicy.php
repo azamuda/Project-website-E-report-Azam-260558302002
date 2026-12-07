@@ -21,4 +21,9 @@ class LaporanPolicy
     {
         return $user->isAdmin();
     }
+
+    public function comment(User $user, Laporan $laporan): bool
+    {
+        return $user->isAdmin() || $laporan->pelapor_id === $user->id;
+    }
 }

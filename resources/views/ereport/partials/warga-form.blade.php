@@ -56,7 +56,7 @@
                      @drop.prevent="handleDropFile($event)"
                      :class="isDragOver ? 'border-emerald-500 bg-emerald-50/70' : 'border-slate-300 bg-slate-50/50 hover:border-brand-500'"
                      class="border-2 border-dashed rounded-2xl p-6 text-center transition cursor-pointer relative">
-                    <input type="file" accept="image/jpeg,image/png,image/webp" @change="handleFileUpload($event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    <input type="file" x-ref="reportPhotoInput" accept="image/jpeg,image/png,image/webp" @change="handleFileUpload($event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                     <template x-if="!newReport.fotoPreview">
                         <div>
                             <i data-lucide="upload-cloud" class="w-10 h-10 text-brand-500 mx-auto mb-2"></i>
@@ -65,7 +65,7 @@
                         </div>
                     </template>
                     <template x-if="newReport.fotoPreview">
-                        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 relative z-10">
+                        <div @click="$refs.reportPhotoInput?.click()" class="flex flex-col sm:flex-row items-center justify-center gap-4 relative z-10 cursor-pointer">
                             <img :src="newReport.fotoPreview" alt="Preview foto pengaduan" class="w-24 h-24 object-cover rounded-xl border border-slate-200 shadow-sm">
                             <div class="text-center sm:text-left">
                                 <span class="text-xs font-bold text-emerald-700 block">Foto Siap Dilampirkan</span>

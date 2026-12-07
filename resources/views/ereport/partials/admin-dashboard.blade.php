@@ -197,6 +197,9 @@
                                 </td>
                             </tr>
                         </template>
+                        <tr x-show="adminDashboardReports.length === 0">
+                            <td colspan="7" class="px-6 py-10 text-center text-xs font-semibold text-slate-400">Tidak ada pengaduan yang sesuai dengan pencarian.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>

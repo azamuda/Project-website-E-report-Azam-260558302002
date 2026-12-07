@@ -145,18 +145,17 @@ export function createReportApp() {
 
             window.addEventListener('popstate', () => {
                 const path = window.location.pathname;
+                let targetPage = 'landing';
                 if (path === '/login') {
-                    this.currentPage = 'login';
+                    targetPage = 'login';
                 } else if (path === '/register') {
-                    this.currentPage = 'register';
+                    targetPage = 'register';
                 } else if (path === '/warga/dashboard') {
-                    this.currentPage = 'warga-dashboard';
+                    targetPage = 'warga-dashboard';
                 } else if (path === '/admin/dashboard') {
-                    this.currentPage = 'admin-dashboard';
-                } else {
-                    this.currentPage = 'landing';
+                    targetPage = 'admin-dashboard';
                 }
-                this.refreshIcons();
+                this.navigate(targetPage, false);
             });
 
             this.$watch('currentPage', () => {
@@ -165,6 +164,10 @@ export function createReportApp() {
                 this.showNotifications = false;
                 this.formError = '';
                 this.refreshIcons();
+            });
+
+            this.$watch('profileTab', () => {
+                this.formError = '';
             });
         },
 
@@ -178,7 +181,7 @@ export function createReportApp() {
                 scheduled = true;
                 requestAnimationFrame(() => {
                     scheduled = false;
-                    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    if (window.lucide && typeof window.lucide.createIcons === 'function' && document.querySelector('[data-lucide]')) {
                         window.lucide.createIcons();
                     }
                 });
@@ -196,10 +199,22 @@ export function createReportApp() {
         },
 
         navigate(page, syncHistory = true) {
-            if (this.currentPage !== page && !page.includes('detail-pengaduan')) {
+            let targetPage = page;
+
+            if (this.isLoggedIn && (targetPage === 'login' || targetPage === 'register')) {
+                targetPage = this.role === 'admin' ? 'admin-dashboard' : 'warga-dashboard';
+            } else if (this.isLoggedIn && this.role === 'warga' && targetPage.startsWith('admin-')) {
+                targetPage = 'warga-dashboard';
+            } else if (this.isLoggedIn && this.role === 'admin' && targetPage.startsWith('warga-')) {
+                targetPage = 'admin-dashboard';
+            } else if (!this.isLoggedIn && (targetPage.startsWith('warga-') || targetPage.startsWith('admin-'))) {
+                targetPage = 'login';
+            }
+
+            if (this.currentPage !== targetPage && !targetPage.includes('detail-pengaduan')) {
                 this.previousPage = this.currentPage;
             }
-            this.currentPage = page;
+            this.currentPage = targetPage;
 
             if (syncHistory && window.history && typeof window.history.pushState === 'function') {
                 const urlMap = {
@@ -209,8 +224,8 @@ export function createReportApp() {
                     'warga-dashboard': this.routes.wargaDashboard || '/warga/dashboard',
                     'admin-dashboard': this.routes.adminDashboard || '/admin/dashboard',
                 };
-                if (urlMap[page] && window.location.pathname !== urlMap[page]) {
-                    window.history.pushState({ page }, '', urlMap[page]);
+                if (urlMap[targetPage] && window.location.pathname !== urlMap[targetPage]) {
+                    window.history.pushState({ page: targetPage }, '', urlMap[targetPage]);
                 }
             }
 
@@ -232,7 +247,7 @@ export function createReportApp() {
             }
         },
 
-        async apiFetch(url, { method = 'GET', body = null, isFormData = false } = {}) {
+        async apiFetch(url, { method = 'GET', body = null, isFormData = false, _retriedCsrf = false } = {}) {
             const headers = {
                 Accept: 'application/json',
                 'X-CSRF-TOKEN': this.csrfToken,
@@ -249,10 +264,34 @@ export function createReportApp() {
                 body: body === null ? null : (isFormData ? body : JSON.stringify(body)),
             });
 
+            if (response.status === 419 && !_retriedCsrf) {
+                const csrfResponse = await fetch('/api/auth/csrf', {
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin',
+                });
+                if (csrfResponse.ok) {
+                    const csrfPayload = await csrfResponse.json().catch(() => ({}));
+                    if (csrfPayload.csrfToken) {
+                        this.updateCsrf(csrfPayload.csrfToken);
+                        return this.apiFetch(url, { method, body, isFormData, _retriedCsrf: true });
+                    }
+                }
+            }
+
             let payload = {};
             const contentType = response.headers.get('content-type') || '';
             if (contentType.includes('application/json')) {
                 payload = await response.json().catch(() => ({}));
+            }
+
+            if (response.status === 401) {
+                this.authenticated = false;
+                this.isLoggedIn = false;
+                this.navigate('login');
+                const error = new Error('Sesi login Anda telah berakhir. Silakan masuk kembali.');
+                error.status = 401;
+                error.payload = payload;
+                throw error;
             }
 
             if (!response.ok) {
@@ -270,11 +309,11 @@ export function createReportApp() {
         },
 
         async ensureAuthenticated(targetRole = null) {
-            const desiredRole = targetRole || this.role || 'warga';
-            if (this.authenticated && this.role === desiredRole) {
+            if (this.authenticated) {
                 return true;
             }
 
+            const desiredRole = targetRole || this.role || 'warga';
             const payload = await this.apiFetch('/api/auth/demo', {
                 method: 'POST',
                 body: { role: desiredRole },
@@ -288,6 +327,9 @@ export function createReportApp() {
             this.authenticated = Boolean(payload.authenticated);
             this.isLoggedIn = Boolean(payload.authenticated);
             this.role = payload.role || 'warga';
+            this.notificationsRead = false;
+            this.showNotifications = false;
+            this.formError = '';
             if (payload.user) {
                 this.currentUser = { ...payload.user };
                 this.profileForm = {
@@ -319,12 +361,17 @@ export function createReportApp() {
             }
         },
 
+        isOwnReport(report) {
+            if (!report) return false;
+            if (this.currentUser.id) {
+                return report.pelaporId === this.currentUser.id;
+            }
+            return report.pelapor === this.currentUser.nama;
+        },
+
         // Computed Getters
         get myReports() {
-            if (this.currentUser.id) {
-                return this.reports.filter(r => r.pelaporId === this.currentUser.id);
-            }
-            return this.reports.filter(r => r.pelapor === this.currentUser.nama);
+            return this.reports.filter(r => this.isOwnReport(r));
         },
 
         get filteredMyReports() {
@@ -563,7 +610,34 @@ export function createReportApp() {
             }
             this.authenticated = false;
             this.isLoggedIn = false;
+            this.role = 'warga';
             this.selectedReport = null;
+            this.confirmDeleteTarget = null;
+            this.editingReportDbId = null;
+            this.editingReportCode = null;
+            this.notificationsRead = false;
+            this.showNotifications = false;
+            this.formError = '';
+            this.wargaSearch = '';
+            this.adminSearch = '';
+            this.adminDashboardSearch = '';
+            this.currentUser = {
+                id: null,
+                nama: '',
+                nik: '',
+                email: '',
+                phone: '',
+                kelurahan: '',
+                rtRw: '',
+                domisili: '',
+                role: 'warga',
+                initial: 'WG',
+                avatar: '',
+            };
+            this.profileForm = { nama: '', phone: '', domisili: '' };
+            this.passwordForm = { currentPassword: '', newPassword: '', confirmPassword: '' };
+            this.profileAvatarPreview = '';
+            this.profileAvatarFile = null;
             this.navigate('landing');
             this.showToast('Sesi akun telah selesai.', 'info', 'log-out');
         },
@@ -603,6 +677,9 @@ export function createReportApp() {
                 fotoFile: null,
                 removeFoto: false,
             };
+            if (this.$refs?.reportPhotoInput) {
+                this.$refs.reportPhotoInput.value = '';
+            }
             this.navigate('warga-buat');
         },
 
@@ -610,7 +687,7 @@ export function createReportApp() {
             this.editingReportDbId = null;
             this.editingReportCode = null;
             this.formError = '';
-            this.navigate('warga-dashboard');
+            this.navigate(this.role === 'admin' ? 'admin-dashboard' : 'warga-dashboard');
         },
 
         handleReportPhotoFile(file) {
@@ -647,6 +724,9 @@ export function createReportApp() {
             this.newReport.fotoPreview = '';
             this.newReport.fotoFile = null;
             this.newReport.removeFoto = true;
+            if (this.$refs?.reportPhotoInput) {
+                this.$refs.reportPhotoInput.value = '';
+            }
         },
 
         editReport(report) {
@@ -667,6 +747,9 @@ export function createReportApp() {
                 fotoFile: null,
                 removeFoto: false,
             };
+            if (this.$refs?.reportPhotoInput) {
+                this.$refs.reportPhotoInput.value = '';
+            }
             this.navigate('warga-buat');
         },
 
@@ -754,10 +837,13 @@ export function createReportApp() {
         syncAdminDetailDrafts(report) {
             this.adminStatusDraft = report.status || 'Pending';
             this.adminTanggapan = report.tanggapan || '';
-            this.adminResponderDraft = report.petugasResponder || '';
+            this.adminResponderDraft = report.petugasResponder || 'Petugas Admin Wilayah';
             this.adminCompletionPhotoFile = null;
             this.adminCompletionPhotoPreview = report.fotoSelesai || '';
             this.removeCompletionPhoto = false;
+            if (this.$refs?.completionPhotoInput) {
+                this.$refs.completionPhotoInput.value = '';
+            }
         },
 
         viewDetail(report) {
@@ -819,6 +905,9 @@ export function createReportApp() {
             this.adminCompletionPhotoFile = null;
             this.adminCompletionPhotoPreview = '';
             this.removeCompletionPhoto = true;
+            if (this.$refs?.completionPhotoInput) {
+                this.$refs.completionPhotoInput.value = '';
+            }
         },
 
         async saveAdminResponse() {
@@ -829,9 +918,7 @@ export function createReportApp() {
                 const formData = new FormData();
                 formData.append('status', this.adminStatusDraft.toLowerCase());
                 formData.append('tanggapan', this.adminTanggapan.trim());
-                if (this.adminResponderDraft) {
-                    formData.append('petugas_responder', this.adminResponderDraft);
-                }
+                formData.append('petugas_responder', this.adminResponderDraft || 'Petugas Admin Wilayah');
                 if (this.adminCompletionPhotoFile) {
                     formData.append('foto_selesai', this.adminCompletionPhotoFile);
                 }
@@ -996,6 +1083,9 @@ export function createReportApp() {
                 this.currentUser = { ...payload.user };
                 this.profileAvatarPreview = this.currentUser.avatar || '';
                 this.profileAvatarFile = null;
+                if (this.$refs?.profileAvatarInput) {
+                    this.$refs.profileAvatarInput.value = '';
+                }
                 if (Array.isArray(payload.reports)) {
                     this.reports = payload.reports;
                 }

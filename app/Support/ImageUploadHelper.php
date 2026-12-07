@@ -44,30 +44,31 @@ class ImageUploadHelper
         $height = imagesy($source);
 
         if ($width <= 0 || $height <= 0) {
-            imagedestroy($source);
-
             return null;
         }
 
-        $targetImage = $source;
+        $targetWidth = $width > $maxWidth ? $maxWidth : $width;
+        $targetHeight = $width > $maxWidth
+            ? max(1, (int) round($height * ($maxWidth / $width)))
+            : $height;
 
-        if ($width > $maxWidth) {
-            $newHeight = (int) round($height * ($maxWidth / $width));
-            $resized = imagecreatetruecolor($maxWidth, max(1, $newHeight));
+        $canvas = imagecreatetruecolor($targetWidth, $targetHeight);
 
-            if ($resized !== false) {
-                imagealphablending($resized, false);
-                imagesavealpha($resized, true);
-                imagecopyresampled($resized, $source, 0, 0, 0, 0, $maxWidth, max(1, $newHeight), $width, $height);
-                imagedestroy($source);
-                $targetImage = $resized;
-            }
+        if ($canvas === false) {
+            return null;
         }
 
+        $white = imagecolorallocate($canvas, 255, 255, 255);
+        if ($white !== false) {
+            imagefill($canvas, 0, 0, $white);
+        }
+
+        imagealphablending($canvas, true);
+        imagecopyresampled($canvas, $source, 0, 0, 0, 0, $targetWidth, $targetHeight, $width, $height);
+
         ob_start();
-        imagejpeg($targetImage, null, 80);
+        imagejpeg($canvas, null, 80);
         $jpegBinary = ob_get_clean();
-        imagedestroy($targetImage);
 
         if (! is_string($jpegBinary) || $jpegBinary === '') {
             return null;

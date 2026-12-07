@@ -15,7 +15,7 @@
 
                 <div class="flex items-center gap-2 no-print">
                     <button type="button"
-                            x-show="role === 'warga' && selectedReport.status === 'Pending' && selectedReport.pelaporId === currentUser.id"
+                            x-show="role === 'warga' && selectedReport.status === 'Pending' && isOwnReport(selectedReport)"
                             @click="editReport(selectedReport)"
                             class="px-3.5 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-bold rounded-xl transition">
                         Edit
@@ -190,7 +190,7 @@
                         <div>
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Tugaskan Petugas Lapangan</label>
                             <select x-model="adminResponderDraft" class="w-full rounded-xl bg-[#163a2c] border border-emerald-500/20 px-4 py-3 text-xs font-semibold text-white outline-none">
-                                <option value="">Petugas Admin Wilayah (Default)</option>
+                                <option value="Petugas Admin Wilayah">Petugas Admin Wilayah (Default)</option>
                                 <template x-for="officer in officers" :key="'resp-' + officer.id">
                                     <option :value="officer.nama" x-text="officer.nama + ' (' + officer.bidang + ')'"></option>
                                 </template>
@@ -204,7 +204,7 @@
 
                         <div x-show="adminStatusDraft === 'Selesai'" class="space-y-3">
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Unggah Foto Bukti Penanganan Selesai</label>
-                            <input type="file" accept="image/jpeg,image/png,image/webp" @change="handleCompletionPhoto($event)" class="w-full text-xs text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white">
+                            <input type="file" x-ref="completionPhotoInput" accept="image/jpeg,image/png,image/webp" @change="handleCompletionPhoto($event)" class="w-full text-xs text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white">
                             <div x-show="adminCompletionPhotoPreview" class="flex items-center gap-4 bg-white/5 p-3 rounded-2xl">
                                 <img :src="adminCompletionPhotoPreview" alt="Preview bukti selesai" class="w-20 h-20 object-cover rounded-xl">
                                 <button type="button" @click="clearCompletionPhoto()" class="rounded-xl bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-200 hover:bg-rose-500/30">Hapus Foto</button>

@@ -16,7 +16,10 @@
         </div>
     </div>
     <button type="button" @click="navigateToProfile()" class="flex items-center gap-2 rounded-xl p-1 hover:bg-slate-100">
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0b2118] text-xs font-black text-emerald-300" x-text="currentUser.initial"></div>
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0b2118] text-xs font-black text-emerald-300 overflow-hidden">
+            <img x-show="currentUser.avatar" :src="currentUser.avatar" alt="Avatar" class="w-full h-full object-cover">
+            <span x-show="!currentUser.avatar" x-text="currentUser.initial"></span>
+        </div>
     </button>
 </div>
 
