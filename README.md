@@ -4,9 +4,6 @@
 
 Project ini disusun sebagai pemenuhan tugas akhir mata kuliah pada **Program Studi Teknologi Rekayasa Perangkat Lunak (TRPL) Semester 1**.
 
-- **Repository GitHub Publik**: [https://github.com/azamuda/Project-website-E-report-Azam-260558302002](https://github.com/azamuda/Project-website-E-report-Azam-260558302002)
-- **Live Demo (Custom Domain / Vercel)**: [https://e-report.zamore.my.id](https://e-report.zamore.my.id)
-
 ---
 
 ## Fitur Utama
